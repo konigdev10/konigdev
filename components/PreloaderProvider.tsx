@@ -12,11 +12,9 @@ import { AnimatePresence } from "framer-motion";
 import Preloader from "@/components/Preloader";
 import {
   PRELOADER_DURATION_MS,
-  PRELOADER_REDUCED_DELAY_MS,
-  PRELOADER_STORAGE_KEY,
 } from "@/components/preloaderConfig";
 
-type PreloaderPhase = "checking" | "loading" | "opening" | "done";
+type PreloaderPhase = "checking" | "loading" | "ready" | "opening" | "done";
 
 type PreloaderContextValue = {
   phase: PreloaderPhase;
@@ -55,9 +53,16 @@ export default function PreloaderProvider({
   const phaseRef = useRef<PreloaderPhase>("checking");
 
   const openCurtain = useCallback(() => {
-    if (phaseRef.current !== "loading") return;
+    if (phaseRef.current !== "loading" && phaseRef.current !== "ready") return;
     phaseRef.current = "opening";
     setPhase("opening");
+  }, []);
+
+  /** Progression à 100 % : l'intro reste à l'écran, en attente d'un geste. */
+  const markReady = useCallback(() => {
+    if (phaseRef.current !== "loading") return;
+    phaseRef.current = "ready";
+    setPhase("ready");
   }, []);
 
   const finishExit = useCallback(() => {
@@ -81,27 +86,10 @@ export default function PreloaderProvider({
     mediaQuery.addEventListener("change", handleMotionChange);
 
     if (phaseRef.current === "checking") {
-      let alreadySeen = false;
-      try {
-        alreadySeen = window.sessionStorage.getItem(PRELOADER_STORAGE_KEY) === "true";
-      } catch {
-        // Storage can be disabled; the intro remains usable for this visit.
-      }
-
-      if (alreadySeen) {
-        phaseRef.current = "done";
-        setProgress(100);
-        setPhase("done");
-      } else {
-        try {
-          window.sessionStorage.setItem(PRELOADER_STORAGE_KEY, "true");
-        } catch {
-          // A storage failure must not prevent the intro from completing.
-        }
-        phaseRef.current = "loading";
-        setProgress(0);
-        setPhase("loading");
-      }
+      // L'intro se rejoue à chaque chargement de page.
+      phaseRef.current = "loading";
+      setProgress(0);
+      setPhase("loading");
     }
 
     return () => mediaQuery.removeEventListener("change", handleMotionChange);
@@ -112,11 +100,8 @@ export default function PreloaderProvider({
 
     if (reducedMotion) {
       setProgress(100);
-      const timeoutId = window.setTimeout(
-        openCurtain,
-        PRELOADER_REDUCED_DELAY_MS
-      );
-      return () => window.clearTimeout(timeoutId);
+      markReady();
+      return;
     }
 
     let frameId = 0;
@@ -128,7 +113,7 @@ export default function PreloaderProvider({
       );
       setProgress(nextProgress);
       if (nextProgress >= 100) {
-        openCurtain();
+        markReady();
         return;
       }
       frameId = window.requestAnimationFrame(updateProgress);
@@ -137,16 +122,48 @@ export default function PreloaderProvider({
     frameId = window.requestAnimationFrame(updateProgress);
     const fallbackTimeout = window.setTimeout(() => {
       setProgress(100);
-      openCurtain();
+      markReady();
     }, PRELOADER_DURATION_MS + 100);
 
     return () => {
       window.cancelAnimationFrame(frameId);
       window.clearTimeout(fallbackTimeout);
     };
-  }, [openCurtain, phase, reducedMotion]);
+  }, [markReady, openCurtain, phase, reducedMotion]);
 
-  const scrollLocked = phase === "loading";
+  /**
+   * Porte d'entrée : une fois l'intro chargée, le premier geste (molette,
+   * toucher, flèche, clic) déclenche la sortie vers le portfolio.
+   */
+  useEffect(() => {
+    if (phase !== "ready") return;
+
+    const enter = () => openCurtain();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (
+        event.key === "ArrowDown" ||
+        event.key === "PageDown" ||
+        event.key === " " ||
+        event.key === "Enter"
+      ) {
+        enter();
+      }
+    };
+
+    window.addEventListener("wheel", enter, { passive: true });
+    window.addEventListener("touchstart", enter, { passive: true });
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("pointerdown", enter);
+
+    return () => {
+      window.removeEventListener("wheel", enter);
+      window.removeEventListener("touchstart", enter);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("pointerdown", enter);
+    };
+  }, [openCurtain, phase]);
+
+  const scrollLocked = phase === "loading" || phase === "ready";
 
   useEffect(() => {
     if (!scrollLocked) return;
@@ -203,11 +220,12 @@ export default function PreloaderProvider({
     <PreloaderContext.Provider value={contextValue}>
       {children}
       <AnimatePresence initial={false} onExitComplete={finishExit}>
-        {phase === "loading" && (
+        {(phase === "loading" || phase === "ready") && (
           <Preloader
             key="konigdev-preloader"
             progress={progress}
             reducedMotion={reducedMotion}
+            ready={phase === "ready"}
             onSkip={openCurtain}
           />
         )}

@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import TransitionLink from "@/components/transition/TransitionLink";
 import Image from "next/image";
 import ServiceStack from "@/components/services/ServiceStack";
 import PacksTable from "@/components/services/PacksTable";
 import Process from "@/components/services/Process";
 import Faq from "@/components/services/Faq";
 import Footer from "@/components/Footer";
+import SectionHeading from "@/components/motion/SectionHeading";
+import Reveal from "@/components/motion/Reveal";
 
 export const metadata: Metadata = {
   title: "Services & Tarifs | KoniG.dev — Sites, Applications & IA",
@@ -18,7 +20,7 @@ export default function ServicesPage() {
     <div className="min-h-screen flex flex-col bg-gradient-to-b from-[#EEF2F7] via-[#F5F8FC] to-[#EEF2F7] text-[#22252A] overflow-x-hidden">
       {/* Navigation supérieure */}
       <header className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 pt-8 pb-4 flex items-center justify-between z-20">
-        <Link
+        <TransitionLink
           href="/"
           className="inline-flex items-center gap-2 font-text text-xs font-semibold text-[#4A5663] hover:text-[#22252A] transition-colors group focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#22252A] focus-visible:outline-offset-2 rounded-md py-1 px-2"
           aria-label="Retour à l'accueil"
@@ -38,10 +40,10 @@ export default function ServicesPage() {
             <polyline points="12 19 5 12 12 5" />
           </svg>
           <span>Retour à l&apos;accueil</span>
-        </Link>
+        </TransitionLink>
 
         <div className="flex items-center gap-6">
-          <Link
+          <TransitionLink
             href="/"
             className="group flex items-center gap-2 font-display font-extrabold text-xl tracking-tight text-[#22252A]"
             aria-label="Accueil Konigdev"
@@ -57,25 +59,34 @@ export default function ServicesPage() {
               />
             </div>
             <span>konig<span className="text-[#3A3F46]">.</span></span>
-          </Link>
-          <Link
+          </TransitionLink>
+          <TransitionLink
             href="/contact"
             className="hidden sm:inline-flex items-center justify-center px-4 py-2 rounded-xl bg-gradient-to-br from-[#3A3F46] to-[#14161A] text-white font-text text-[10px] font-bold uppercase tracking-wider shadow-btn-submit hover:-translate-y-0.5 transition-all"
           >
             Devis gratuit
-          </Link>
+          </TransitionLink>
         </div>
       </header>
 
       {/* Contenu principal avec une seule animation d'apparition douce au chargement */}
-      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-10 sm:py-16 animate-fade-slide-up motion-reduce:transform-none motion-reduce:opacity-100">
+      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-10 sm:py-16">
         {/* ==================================================================
-            SECTION 1 : EN-TÊTE
+            SECTION 1 : EN-TÊTE (masque de mots + kicker pilule)
             ================================================================== */}
         <section className="mb-14 sm:mb-20 text-center sm:text-left">
-          <h1 className="font-display font-black text-[34px] sm:text-[44px] text-[#22252A] tracking-tight leading-[1.12] mb-4">
-            Ce que je peux faire pour vous
-          </h1>
+          <SectionHeading
+            headingLevel="h1"
+            align="left"
+            kicker={
+              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 border border-white font-mono text-[10px] text-[#6B7480] uppercase tracking-wider shadow-sm mb-4">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#22252A]" />
+                <span>Services &amp; Expertises</span>
+              </span>
+            }
+            title="Ce que je peux faire pour vous"
+            titleClassName="font-display font-black text-[34px] sm:text-[44px] text-[#22252A] tracking-tight leading-[1.12] mb-4"
+          />
           <p className="font-text text-sm sm:text-base text-[#4A5663] max-w-[56ch] leading-relaxed">
             Sites, applications, automatisations IA et design. Chaque projet
             commence par un échange gratuit, puis un devis clair.
@@ -105,6 +116,7 @@ export default function ServicesPage() {
         {/* ==================================================================
             SECTION 6 : BANNIÈRE D'APPEL À L'ACTION
             ================================================================== */}
+        <Reveal y={30}>
         <section className="w-full my-20 p-8 sm:p-14 rounded-[28px] bg-gradient-to-br from-[#F4F7FA] to-[#EDF1F6] border border-white/95 shadow-contact-card text-center flex flex-col items-center">
           <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-[#22252A] tracking-tight mb-3">
             Vous avez un projet en tête ?
@@ -113,12 +125,12 @@ export default function ServicesPage() {
             Discutons de vos besoins et voyons ensemble la meilleure façon de concrétiser votre vision.
           </p>
           <div className="flex flex-col sm:flex-row items-center gap-4">
-            <Link
+            <TransitionLink
               href="/contact"
               className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-[#3A3F46] to-[#14161A] text-white font-text text-xs font-bold uppercase tracking-wider shadow-btn-submit hover:-translate-y-0.5 transition-all"
             >
               Démarrer une conversation
-            </Link>
+            </TransitionLink>
             <a
               href="https://wa.me/242061062936?text=Bonjour%20Konigdev,%20je%20souhaite%20des%20renseignements%20sur%20vos%20services."
               target="_blank"
@@ -129,6 +141,7 @@ export default function ServicesPage() {
             </a>
           </div>
         </section>
+        </Reveal>
       </main>
 
       {/* Footer épuré avec lettres KoniGDeV */}

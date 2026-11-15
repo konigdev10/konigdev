@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import { SITE_CONFIG } from "@/lib/constants";
 
@@ -91,6 +91,7 @@ const BRAND_LETTERS = [
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
+  const reduced = useReducedMotion() ?? false;
 
   return (
     <footer className="relative w-full bg-[#EDF2F7] text-[#22252A] pt-10 sm:pt-14 pb-8 overflow-hidden border-t border-[rgba(34,37,42,0.08)]">
@@ -107,6 +108,9 @@ export default function Footer() {
           whileHover={{ scale: 1.08, rotate: 6 }}
           whileTap={{ scale: 0.94 }}
           transition={{ type: "spring", stiffness: 400, damping: 15 }}
+          initial={reduced ? { scale: 1, rotate: 0, opacity: 1 } : { scale: 0, rotate: -30, opacity: 0 }}
+          whileInView={{ scale: 1, rotate: 0, opacity: 1 }}
+          viewport={{ once: true, margin: "-40px" }}
           className="relative w-12 h-12 sm:w-14 sm:h-14 mb-2 cursor-pointer select-none"
           aria-label="Logo KoniG.dev"
         >
@@ -131,6 +135,15 @@ export default function Footer() {
             {BRAND_LETTERS.map((item, idx) => (
               <motion.span
                 key={`${item.char}-${idx}`}
+                initial={reduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 34 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-40px" }}
+                transition={{
+                  type: "spring",
+                  stiffness: 210,
+                  damping: 17,
+                  delay: reduced ? 0 : 0.1 + idx * 0.05,
+                }}
                 whileHover={{
                   y: item.yOffset,
                   rotate: item.rotateHover,
@@ -138,8 +151,8 @@ export default function Footer() {
                   color: "#14161A",
                   transition: { type: "spring", stiffness: 450, damping: 10 },
                 }}
-                whileTap={{ scale: 0.92 }}
-                className="inline-block transition-colors duration-150 text-[#22252A] hover:drop-shadow-[0_12px_24px_rgba(34,37,42,0.2)] px-[1px]"
+                whileTap={{ scale: 0.92, transition: { type: "spring", stiffness: 400, damping: 20 } }}
+                className="inline-block text-[#22252A] hover:drop-shadow-[0_12px_24px_rgba(34,37,42,0.2)] px-[1px]"
               >
                 {item.char}
               </motion.span>
@@ -147,22 +160,36 @@ export default function Footer() {
           </h3>
         </div>
 
-        <p className="font-mono text-xs uppercase tracking-widest text-[#6B7480] mb-5">
+        <motion.p
+          className="font-mono text-xs uppercase tracking-widest text-[#6B7480] mb-5"
+          initial={reduced ? { opacity: 1 } : { opacity: 0, y: 10 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-40px" }}
+          transition={{ duration: reduced ? 0 : 0.6, delay: reduced ? 0 : 0.5, ease: "easeOut" }}
+        >
           Passez la souris sur les lettres &bull; Esdras Thychel Mbouloukoue
-        </p>
+        </motion.p>
 
         {/* ==================================================================
             UNIQUEMENT LES RÉSEAUX SOCIAUX
             ================================================================== */}
         <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mb-8 sm:mb-10">
-          {SOCIAL_LINKS.map((social) => (
+          {SOCIAL_LINKS.map((social, idx) => (
             <motion.a
               key={social.name}
               href={social.url}
               target="_blank"
               rel="noopener noreferrer"
               whileHover={{ y: -4, scale: 1.04 }}
-              whileTap={{ scale: 0.96 }}
+              whileTap={{ scale: 0.96, transition: { type: "spring", stiffness: 400, damping: 20 } }}
+              initial={reduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-40px" }}
+              transition={{
+                duration: reduced ? 0 : 0.55,
+                delay: reduced ? 0 : 0.55 + idx * 0.06,
+                ease: [0.22, 1, 0.36, 1],
+              }}
               className="group flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-white border border-[rgba(34,37,42,0.08)] hover:border-[#22252A] hover:shadow-card transition-all shadow-sm"
               aria-label={`${social.name} de Konigdev`}
             >
@@ -185,13 +212,19 @@ export default function Footer() {
         </div>
 
         {/* Ligne de copyright sobre */}
-        <div className="w-full pt-8 border-t border-[rgba(34,37,42,0.08)] flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-[11px] text-[#6B7480]">
+        <motion.div
+          className="w-full pt-8 border-t border-[rgba(34,37,42,0.08)] flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-[11px] text-[#6B7480]"
+          initial={reduced ? { opacity: 1 } : { opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true, margin: "-20px" }}
+          transition={{ duration: reduced ? 0 : 0.7, delay: reduced ? 0 : 0.75, ease: "easeOut" }}
+        >
           <p>© {currentYear} KoniGDeV — Tous droits réservés.</p>
           <p className="flex items-center gap-2">
             <span>Brazzaville, Congo &bull; UTC+1</span>
             <span className="w-2 h-2 rounded-full bg-[#22252A] animate-pulse" />
           </p>
-        </div>
+        </motion.div>
 
       </div>
     </footer>

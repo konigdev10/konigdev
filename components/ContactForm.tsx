@@ -250,7 +250,7 @@ export default function ContactForm() {
 
   return (
     <article
-      className="w-full max-w-[860px] mx-auto rounded-[28px] bg-gradient-to-br from-[#F4F7FA] to-[#EDF1F6] p-6 sm:p-10 md:p-[52px_56px] shadow-contact-card border border-white/95 animate-fade-slide-up motion-reduce:transform-none motion-reduce:opacity-100"
+      className="w-full max-w-[860px] mx-auto rounded-[28px] bg-gradient-to-br from-[#F4F7FA] to-[#EDF1F6] p-6 sm:p-10 md:p-[52px_56px] shadow-contact-card border border-white/95 motion-reduce:transform-none motion-reduce:opacity-100"
       aria-labelledby="contact-heading"
     >
       {/* En-tête du formulaire */}
@@ -501,7 +501,7 @@ export default function ContactForm() {
         <div role="status" aria-live="polite" className="text-center min-h-[22px]">
           {feedback.message && (
             <p
-              className={`font-text text-xs font-semibold ${
+              className={`font-text text-xs font-semibold animate-feedback-pop ${
                 feedback.type === "success" ? "text-[#22252A]" : "text-[#B3261E]"
               }`}
             >

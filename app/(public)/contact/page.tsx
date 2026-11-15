@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import TransitionLink from "@/components/transition/TransitionLink";
 import Image from "next/image";
 import ContactForm from "@/components/ContactForm";
+import Reveal from "@/components/motion/Reveal";
 
 export const metadata: Metadata = {
   title: "Contact | KoniG.dev — Parlons de votre projet",
@@ -28,7 +29,7 @@ export default function ContactPage() {
 
       {/* Barre retour navigation supérieure */}
       <div className="w-full max-w-[860px] mx-auto mb-6 flex items-center justify-between z-10">
-        <Link
+        <TransitionLink
           href="/"
           className="inline-flex items-center gap-2 font-text text-xs font-semibold text-[#4A5663] hover:text-[#22252A] transition-colors group focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#22252A] focus-visible:outline-offset-2 rounded-md py-1 px-2"
           aria-label="Retourner à l'accueil"
@@ -48,9 +49,9 @@ export default function ContactPage() {
             <polyline points="12 19 5 12 12 5" />
           </svg>
           <span>Retour à l&apos;accueil</span>
-        </Link>
+        </TransitionLink>
 
-        <Link
+        <TransitionLink
           href="/"
           className="group flex items-center gap-2 font-display font-extrabold text-sm text-[#22252A] tracking-tight"
           aria-label="Accueil Konigdev"
@@ -66,13 +67,13 @@ export default function ContactPage() {
             />
           </div>
           <span>konig<span className="text-[#3A3F46]">.</span></span>
-        </Link>
+        </TransitionLink>
       </div>
 
-      {/* Carte du formulaire Soft UI */}
-      <div className="w-full z-10 flex justify-center">
+      {/* Carte du formulaire Soft UI — révélation à l'entrée */}
+      <Reveal className="w-full z-10 flex justify-center" y={34}>
         <ContactForm />
-      </div>
+      </Reveal>
     </main>
   );
 }

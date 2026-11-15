@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import TransitionLink from "@/components/transition/TransitionLink";
 import Image from "next/image";
 import ProjectBox from "@/components/projects/ProjectBox";
 import Footer from "@/components/Footer";
+import SectionHeading from "@/components/motion/SectionHeading";
+import Reveal from "@/components/motion/Reveal";
 import { getPublishedProjects } from "@/lib/projects-service";
 
 export const dynamic = "force-dynamic";
@@ -26,7 +28,7 @@ export default async function RealisationsPage() {
     <div className="min-h-screen flex flex-col bg-gradient-to-b from-[#EEF2F7] via-[#F5F8FC] to-[#EEF2F7] text-[#22252A] overflow-x-hidden">
       {/* Navigation supérieure */}
       <header className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 pt-8 pb-4 flex items-center justify-between z-20">
-        <Link
+        <TransitionLink
           href="/"
           className="inline-flex items-center gap-2 font-text text-xs font-semibold text-[#4A5663] hover:text-[#22252A] transition-colors group focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#22252A] focus-visible:outline-offset-2 rounded-md py-1 px-2"
           aria-label="Retour à l'accueil"
@@ -46,10 +48,10 @@ export default async function RealisationsPage() {
             <polyline points="12 19 5 12 12 5" />
           </svg>
           <span>Retour à l&apos;accueil</span>
-        </Link>
+        </TransitionLink>
 
         <div className="flex items-center gap-6">
-          <Link
+          <TransitionLink
             href="/"
             className="group flex items-center gap-2 font-display font-extrabold text-xl tracking-tight text-[#22252A]"
             aria-label="Accueil Konigdev"
@@ -65,23 +67,32 @@ export default async function RealisationsPage() {
               />
             </div>
             <span>konig<span className="text-[#3A3F46]">.</span></span>
-          </Link>
-          <Link
+          </TransitionLink>
+          <TransitionLink
             href="/contact"
             className="hidden sm:inline-flex items-center justify-center px-4 py-2 rounded-xl bg-white text-[#22252A] font-text text-xs font-bold uppercase tracking-wider shadow-[3px_3px_8px_rgba(120,130,145,0.18),-3px_-3px_8px_rgba(255,255,255,0.95)] hover:-translate-y-0.5 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#22252A] focus-visible:outline-offset-2"
           >
             Parlons-en
-          </Link>
+          </TransitionLink>
         </div>
       </header>
 
       {/* Contenu principal */}
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 pt-6 pb-20 flex flex-col items-center">
-        {/* EN-TÊTE DE LA PAGE avec apparition unique */}
-        <div className="w-full max-w-3xl mx-auto text-center mb-6 sm:mb-8 animate-fadeIn">
-          <h1 className="font-display font-black text-3xl sm:text-4xl lg:text-[44px] text-[#22252A] tracking-tight leading-tight mb-3">
-            Mes réalisations
-          </h1>
+        {/* EN-TÊTE DE LA PAGE (masque de mots + kicker pilule) */}
+        <div className="w-full max-w-3xl mx-auto text-center mb-6 sm:mb-8">
+          <SectionHeading
+            headingLevel="h1"
+            align="center"
+            kicker={
+              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 border border-white font-mono text-[10px] text-[#6B7480] uppercase tracking-wider shadow-sm mb-4">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#22252A]" />
+                <span>Travaux livrés &amp; Projets</span>
+              </span>
+            }
+            title="Mes réalisations"
+            titleClassName="font-display font-black text-3xl sm:text-4xl lg:text-[44px] text-[#22252A] tracking-tight leading-tight mb-3"
+          />
           <p className="font-text text-sm sm:text-base text-[#4A5663] max-w-[56ch] mx-auto leading-relaxed">
             Sites, applications et automatisations livrés. Ouvrez la boîte pour les découvrir.
           </p>
@@ -115,6 +126,7 @@ export default async function RealisationsPage() {
         </section>
 
         {/* APPEL À L'ACTION FINAL */}
+        <Reveal y={30}>
         <section
           aria-label="Discuter d'un projet"
           className="w-full max-w-3xl mx-auto mt-16 sm:mt-24 p-8 sm:p-12 rounded-[28px] bg-gradient-to-br from-[#F4F7FA] to-[#EDF1F6] border border-white/90 shadow-[0_20px_60px_rgba(120,130,145,0.18)] text-center flex flex-col items-center"
@@ -128,12 +140,12 @@ export default async function RealisationsPage() {
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto">
-            <Link
+            <TransitionLink
               href="/contact"
               className="w-full sm:w-auto inline-flex items-center justify-center px-7 py-3.5 rounded-2xl bg-gradient-to-r from-[#3A3F46] to-[#14161A] text-white font-text text-xs font-bold uppercase tracking-wider shadow-[0_8px_24px_rgba(20,22,26,0.20)] hover:-translate-y-0.5 active:translate-y-0 transition-transform focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#22252A] focus-visible:outline-offset-2"
             >
               Demander un devis
-            </Link>
+            </TransitionLink>
 
             <a
               href={whatsappLink}
@@ -157,6 +169,7 @@ export default async function RealisationsPage() {
             </a>
           </div>
         </section>
+        </Reveal>
       </main>
 
       <Footer />

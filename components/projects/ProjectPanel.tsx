@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import TransitionLink from "@/components/transition/TransitionLink";
 import {
   Project,
   CATEGORY_TO_CONTACT_PARAM,
@@ -259,7 +259,7 @@ export default function ProjectPanel({
               </a>
             )}
 
-            <Link
+            <TransitionLink
               href={contactUrl}
               className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white text-[#22252A] font-text text-xs font-bold uppercase tracking-wider shadow-[3px_3px_10px_rgba(120,130,145,0.18),-3px_-3px_10px_rgba(255,255,255,0.95)] hover:-translate-y-0.5 active:translate-y-0 transition-transform focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#22252A] focus-visible:outline-offset-2"
             >
@@ -277,7 +277,7 @@ export default function ProjectPanel({
                 <line x1="5" y1="12" x2="19" y2="12" />
                 <polyline points="12 5 19 12 12 19" />
               </svg>
-            </Link>
+            </TransitionLink>
           </div>
 
           {/* Navigation en bas : Projet précédent / Projet suivant */}

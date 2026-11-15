@@ -1,8 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
+import TransitionLink from "@/components/transition/TransitionLink";
+import Magnetic from "@/components/motion/Magnetic";
 import GlassFolder, { FolderFile } from "@/components/GlassFolder";
+import SectionHeading from "@/components/motion/SectionHeading";
+import Reveal from "@/components/motion/Reveal";
 
 const FOLDER_SERVICES: Array<{
   id: string;
@@ -140,23 +143,20 @@ export default function Services() {
       <div className="w-full flex flex-col items-center">
         {/* En-tête de section */}
         <div className="w-full max-w-3xl mx-auto px-4 sm:px-6 text-center mb-8 sm:mb-12">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 border border-white font-mono text-[10px] text-[#6B7480] uppercase tracking-wider shadow-sm mb-3">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#22252A]" />
-            <span>01 · Services & Expertises</span>
-          </div>
-
-          <h2 className="font-display font-black text-3xl sm:text-4xl lg:text-[44px] text-[#22252A] tracking-tight leading-tight mb-3">
-            Ce que je peux faire pour vous
-          </h2>
-
-          <p className="font-text text-sm sm:text-base text-[#4A5663] max-w-[56ch] mx-auto leading-relaxed">
-            Sites, applications, automatisations IA et design. Ouvrez les dossiers pour
-            parcourir les prestations et spécifications.
-          </p>
+          <SectionHeading
+            kicker={
+              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 border border-white font-mono text-[10px] text-[#6B7480] uppercase tracking-wider shadow-sm">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#22252A]" />
+                <span>01 · Services &amp; Expertises</span>
+              </span>
+            }
+            title="Ce que je peux faire pour vous"
+            subtitle="Sites, applications, automatisations IA et design. Ouvrez les dossiers pour parcourir les prestations et spécifications."
+          />
         </div>
 
         {/* RUBAN DÉFILANT DES DOSSIERS DE GAUCHE VERS LA DROITE */}
-        <div className="relative w-full overflow-hidden py-10 group">
+        <Reveal className="relative w-full overflow-hidden py-10 group" y={20}>
           {/* Dégradés latéraux pour estomper les bords */}
           <div
             className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-32 bg-gradient-to-r from-[#EEF2F7] via-[#EEF2F7]/80 to-transparent z-20"
@@ -226,23 +226,27 @@ export default function Services() {
               }
             }
           `}</style>
-        </div>
+        </Reveal>
 
         {/* Boutons d'accès vers la page complète Services */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-8 px-4 sm:px-6">
-          <Link
-            href="/services"
-            className="inline-flex items-center justify-center px-7 py-3.5 rounded-2xl bg-gradient-to-r from-[#3A3F46] to-[#14161A] text-white font-text text-xs font-bold uppercase tracking-wider shadow-[0_8px_24px_rgba(20,22,26,0.20)] hover:-translate-y-0.5 active:translate-y-0 transition-transform focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#22252A] focus-visible:outline-offset-2"
-          >
-            Découvrir le comparatif des packs & tarifs
-          </Link>
-          <Link
-            href="/contact"
-            className="inline-flex items-center justify-center px-7 py-3.5 rounded-2xl bg-white text-[#22252A] font-text text-xs font-bold uppercase tracking-wider shadow-[3px_3px_10px_rgba(120,130,145,0.18),-3px_-3px_10px_rgba(255,255,255,0.95)] hover:-translate-y-0.5 active:translate-y-0 transition-transform focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#22252A] focus-visible:outline-offset-2"
-          >
-            Discuter de votre besoin
-          </Link>
-        </div>
+        <Reveal className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-8 px-4 sm:px-6" delay={0.15} y={20}>
+          <Magnetic>
+            <TransitionLink
+              href="/services"
+              className="inline-flex items-center justify-center px-7 py-3.5 rounded-2xl bg-gradient-to-r from-[#3A3F46] to-[#14161A] text-white font-text text-xs font-bold uppercase tracking-wider shadow-[0_8px_24px_rgba(20,22,26,0.20)] hover:-translate-y-0.5 active:translate-y-0 transition-transform focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#22252A] focus-visible:outline-offset-2"
+            >
+              Découvrir le comparatif des packs & tarifs
+            </TransitionLink>
+          </Magnetic>
+          <Magnetic>
+            <TransitionLink
+              href="/contact"
+              className="inline-flex items-center justify-center px-7 py-3.5 rounded-2xl bg-white text-[#22252A] font-text text-xs font-bold uppercase tracking-wider shadow-[3px_3px_10px_rgba(120,130,145,0.18),-3px_-3px_10px_rgba(255,255,255,0.95)] hover:-translate-y-0.5 active:translate-y-0 transition-transform focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#22252A] focus-visible:outline-offset-2"
+            >
+              Discuter de votre besoin
+            </TransitionLink>
+          </Magnetic>
+        </Reveal>
       </div>
     </section>
   );

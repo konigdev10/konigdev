@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
+import TransitionLink from "@/components/transition/TransitionLink";
+import Reveal from "@/components/motion/Reveal";
 import { SERVICE_OFFERS } from "@/lib/services-data";
 import {
   AutomationIcon,
@@ -31,10 +32,11 @@ export default function ServiceStack() {
   const [activeOfferId, setActiveOfferId] = useState<string>("automatisation-ia");
 
   return (
-    <div
-      className="relative w-full min-h-[720px] rounded-[28px] bg-[#EEF2F7] border border-white/80 p-6 sm:p-12 flex flex-col justify-between overflow-hidden shadow-inset-field"
-      aria-label="Présentation interactive des offres de services"
-    >
+    <Reveal y={36}>
+      <div
+        className="relative w-full min-h-[720px] rounded-[28px] bg-[#EEF2F7] border border-white/80 p-6 sm:p-12 flex flex-col justify-between overflow-hidden shadow-inset-field"
+        aria-label="Présentation interactive des offres de services"
+      >
       {/* ==================================================================
           QUATRE TEXTES DANS LES COINS DU CADRE (~20px, #6B7480, opacité .8)
           ================================================================== */}
@@ -175,12 +177,12 @@ export default function ServiceStack() {
                       <span className="font-text text-xs text-[#AEB4BC]">
                         Échange initial gratuit de 20 minutes
                       </span>
-                      <Link
+                      <TransitionLink
                         href={`/contact?service=${encodeURIComponent(offer.title)}`}
                         className="w-full sm:w-auto inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#3A3F46] to-[#22252A] hover:from-[#444A52] hover:to-[#2B2F36] text-white font-text text-xs font-bold uppercase tracking-wider shadow-md transition-all duration-200 hover:-translate-y-0.5"
                       >
                         Demander un devis
-                      </Link>
+                      </TransitionLink>
                     </div>
                   </div>
                 );
@@ -243,7 +245,8 @@ export default function ServiceStack() {
           du site à l&apos;automatisation IA.
         </p>
       </div>
-    </div>
+      </div>
+    </Reveal>
   );
 }
 

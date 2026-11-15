@@ -147,6 +147,33 @@ body {
   animation: fadeSlideUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+/* Micro-apparition d'un message de statut (succès / erreur de formulaire) :
+   léger pop en ressort, coupe nette si mouvement réduit. */
+@keyframes feedbackPop {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.94);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(0) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-feedback-pop {
+  animation: feedbackPop 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-feedback-pop {
+    animation: none;
+  }
+}
+
 /* ─── Accessibilité : Focus Visible WCAG AA ─────────── */
 :focus-visible {
   outline: 2px solid var(--primary);

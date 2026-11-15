@@ -1,6 +1,8 @@
 import React from "react";
 import ProjectBox from "@/components/projects/ProjectBox";
 import { getPublishedProjects } from "@/lib/projects-service";
+import SectionHeading from "@/components/motion/SectionHeading";
+import Reveal from "@/components/motion/Reveal";
 
 export default async function PortfolioProject() {
   const projects = await getPublishedProjects();
@@ -24,24 +26,22 @@ export default async function PortfolioProject() {
       <div className="w-full max-w-7xl mx-auto flex flex-col items-center">
         {/* En-tête de section */}
         <div className="w-full max-w-3xl mx-auto text-center mb-6 sm:mb-8">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 border border-white font-mono text-[10px] text-[#6B7480] uppercase tracking-wider shadow-sm mb-3">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#22252A]" />
-            <span>Travaux livrés & Projets</span>
-          </div>
-
-          <h2 className="font-display font-black text-3xl sm:text-4xl lg:text-[44px] text-[#22252A] tracking-tight leading-tight mb-3">
-            Mes réalisations
-          </h2>
-
-          <p className="font-text text-sm sm:text-base text-[#4A5663] max-w-[56ch] mx-auto leading-relaxed">
-            Sites, applications et automatisations livrés. Ouvrez la boîte pour les découvrir.
-          </p>
+          <SectionHeading
+            kicker={
+              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 border border-white font-mono text-[10px] text-[#6B7480] uppercase tracking-wider shadow-sm">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#22252A]" />
+                <span>Travaux livrés &amp; Projets</span>
+              </span>
+            }
+            title="Mes réalisations"
+            subtitle="Sites, applications et automatisations livrés. Ouvrez la boîte pour les découvrir."
+          />
         </div>
 
         {/* Boîte interactive 3D et éventail de cartes */}
-        <div className="w-full flex justify-center my-2 sm:my-4">
+        <Reveal className="w-full flex justify-center my-2 sm:my-4" y={36}>
           <ProjectBox initialProjects={projects} />
-        </div>
+        </Reveal>
 
         {/* Liste SEO accessible pour les moteurs de recherche et lecteurs d'écran */}
         <div className="sr-only" aria-label="Liste des réalisations de Konigdev">

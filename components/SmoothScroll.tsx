@@ -7,6 +7,7 @@ import { usePreloader } from "@/components/PreloaderProvider";
 export default function SmoothScroll() {
   const { scrollLocked } = usePreloader();
   const lenisRef = useRef<Lenis | null>(null);
+  const transitionLockedRef = useRef(false);
 
   useEffect(() => {
     // Vérifier si l'utilisateur a activé prefers-reduced-motion
@@ -43,11 +44,27 @@ export default function SmoothScroll() {
     };
   }, []);
 
+  /* Verrou émis par la transition rideau (montée/descente des panneaux). */
+  useEffect(() => {
+    const handleLock = (event: Event) => {
+      transitionLockedRef.current = Boolean(
+        (event as CustomEvent<boolean>).detail
+      );
+      const lenis = lenisRef.current;
+      if (!lenis) return;
+      if (transitionLockedRef.current || scrollLocked) lenis.stop();
+      else lenis.start();
+    };
+    window.addEventListener("konigdev:transition-lock", handleLock);
+    return () =>
+      window.removeEventListener("konigdev:transition-lock", handleLock);
+  }, [scrollLocked]);
+
   useEffect(() => {
     const lenis = lenisRef.current;
     if (!lenis) return;
 
-    if (scrollLocked) lenis.stop();
+    if (scrollLocked || transitionLockedRef.current) lenis.stop();
     else lenis.start();
   }, [scrollLocked]);
 

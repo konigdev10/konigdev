@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import TransitionLink from "@/components/transition/TransitionLink";
 import Image from "next/image";
 import Script from "next/script";
 import AboutHero from "@/components/about/AboutHero";
 import IdentityCard from "@/components/about/IdentityCard";
 import Timeline from "@/components/about/Timeline";
 import Footer from "@/components/Footer";
+import Reveal from "@/components/motion/Reveal";
 
 export const metadata: Metadata = {
   title: "À propos | Esdras Thychel Mboulouékoué (KoniG.dev) — Développeur Full-Stack & IA",
@@ -48,7 +49,7 @@ export default function AboutPage() {
 
       {/* Navigation supérieure */}
       <header className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 pt-8 pb-4 flex items-center justify-between z-20">
-        <Link
+        <TransitionLink
           href="/"
           className="inline-flex items-center gap-2 font-text text-xs font-semibold text-[#4A5663] hover:text-[#22252A] transition-colors group focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#22252A] focus-visible:outline-offset-2 rounded-md py-1 px-2"
           aria-label="Retourner à l'accueil"
@@ -68,10 +69,10 @@ export default function AboutPage() {
             <polyline points="12 19 5 12 12 5" />
           </svg>
           <span>Retour à l&apos;accueil</span>
-        </Link>
+        </TransitionLink>
 
         <div className="flex items-center gap-6">
-          <Link
+          <TransitionLink
             href="/"
             className="group flex items-center gap-2 font-display font-extrabold text-xl tracking-tight text-[#22252A]"
             aria-label="Accueil Konigdev"
@@ -87,18 +88,18 @@ export default function AboutPage() {
               />
             </div>
             <span>konig<span className="text-[#3A3F46]">.</span></span>
-          </Link>
-          <Link
+          </TransitionLink>
+          <TransitionLink
             href="/contact"
             className="hidden sm:inline-flex items-center justify-center px-4 py-2 rounded-xl bg-gradient-to-br from-[#3A3F46] to-[#14161A] text-white font-text text-[10px] font-bold uppercase tracking-wider shadow-btn-submit hover:-translate-y-0.5 transition-all"
           >
             Me contacter
-          </Link>
+          </TransitionLink>
         </div>
       </header>
 
       {/* Contenu principal de la page avec animation d'apparition douce au chargement */}
-      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-8 sm:py-12 animate-fade-slide-up motion-reduce:transform-none motion-reduce:opacity-100">
+      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-8 sm:py-12">
         {/* ==================================================================
             PARTIE 1 : PRÉSENTATION EN DEUX COLONNES AVEC PHOTO DÉTOURÉE
             ================================================================== */}
@@ -115,6 +116,7 @@ export default function AboutPage() {
         <Timeline />
 
         {/* Bannière de contact finale */}
+        <Reveal y={30}>
         <section className="w-full my-16 sm:my-20 p-8 sm:p-12 rounded-[28px] bg-gradient-to-br from-[#F4F7FA] to-[#EDF1F6] border border-white/95 shadow-contact-card text-center flex flex-col items-center">
           <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-[#22252A] tracking-tight mb-2">
             Envie de collaborer ensemble ?
@@ -123,13 +125,14 @@ export default function AboutPage() {
             Je suis disponible pour échanger sur vos projets de création web, d&apos;applications
             ou d&apos;automatisations d&apos;entreprise.
           </p>
-          <Link
+          <TransitionLink
             href="/contact"
             className="inline-flex items-center justify-center px-8 py-3.5 rounded-xl bg-gradient-to-r from-[#3A3F46] to-[#14161A] text-white font-text text-xs font-bold uppercase tracking-wider shadow-btn-submit hover:-translate-y-0.5 transition-all"
           >
             Démarrer une conversation
-          </Link>
+          </TransitionLink>
         </section>
+        </Reveal>
       </main>
 
       {/* Footer épuré avec lettres KoniGDeV */}
