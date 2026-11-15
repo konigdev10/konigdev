@@ -1,0 +1,45 @@
+KONIGDEV — SCRIPT VOIX-OFF TIKTOK (à lire tel quel)
+====================================================
+
+Bloque 1  (hook — vise ~2,3 s, rythme sec et assuré)
+    Ne scrolle pas. Cinq secondes.
+
+Bloque 2  (identité — vise ~4,3 s, posé)
+    Moi, c'est Esdras, alias KonigDev : développeur full-stack et IA.
+
+Bloque 3  (services — vise ~3,2 s, énumération fluide)
+    Sites web, applis mobiles, automatisations IA.
+
+Bloque 4  (preuves — vise ~3,6 s, rythme rassurant)
+    Réponse sous vingt-quatre heures, et le code reste à toi.
+
+Bloque 5  (CTA — vise ~3 s, fermé et chaleureux)
+    Ton projet mérite du solide. Lien en bio.
+
+
+CONSEILS D'ENREGISTREMENT
+-------------------------
+- Pièce calme, rideaux tirés ou placard : moins d'écho = voix plus pro.
+- Téléphone à 20-30 cm de la bouche, légèrement de côté (évite les claquements).
+- Parle comme à un ami, pas comme un présentateur TV. Souris en parlant : ça s'entend.
+- LIS EN UN SEUL TAKE : les 5 blocs d'affilée, avec ~2 secondes de silence
+  entre chaque bloc. Pas besoin de chronométrer, je découpe tout moi-même.
+- Si un bloc te semble raté : attends 3 s, reprends le bloc complet.
+  Je garderai la meilleure version.
+- Pas besoin de "faire" une voix — ta voix naturelle, c'est justement ça le plus.
+
+FORMAT & LIVRAISON
+------------------
+- N'importe quel format : .m4a (Dictaphone iPhone/Android), .wav, .mp3, .ogg,
+  ou même la piste audio d'une vidéo.
+- Dépose le fichier dans : konigdev/voix-off/
+  (un seul fichier suffit si c'est un take complet)
+
+CE QUE JE FAIS ENSUITE
+----------------------
+Découpage par bloc → nettoyage léger (souffle, coupure des silences) →
+calage sur les scènes → normalisation → mixage avec la vidéo →
+livraison de konigdev-tiktok-intro-voix.mp4.
+
+Si un bloc est plus long que sa scène, j'étire la vidéo en conséquence
+(le rendu est automatisé, rien à refaire de ton côté).
