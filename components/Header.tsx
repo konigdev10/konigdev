@@ -1,153 +1,165 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import { SITE_CONFIG } from "@/lib/constants";
+
+const NAV_LINKS = [
+  { href: "#services", label: "Services" },
+  { href: "#realisations", label: "Réalisations" },
+  { href: "#a-propos", label: "À propos" },
+  { href: "#contact", label: "Contact" },
+];
 
 export default function Header() {
-  const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [activeId, setActiveId] = useState<string>("");
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 90);
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setIsOpen(false);
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    const sections = NAV_LINKS.map((link) =>
+      document.querySelector(link.href)
+    ).filter((el): el is Element => el !== null);
+
+    if (sections.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveId(`#${entry.target.id}`);
+          }
+        }
+      },
+      { rootMargin: "-38% 0px -48% 0px", threshold: 0 }
+    );
+
+    for (const section of sections) observer.observe(section);
+    return () => observer.disconnect();
   }, []);
 
-  const navLinks = [
-    { href: "#hero", label: "Accueil" },
-    { href: "#projets", label: "Réalisations" },
-    { href: "#services", label: "Expertise" },
-    { href: "#estimateur", label: "Simulateur" },
-    { href: "#a-propos", label: "À propos" },
-    { href: "#contact", label: "Contact" },
-  ];
+  // Libellé contextuel du bouton droit selon la section active
+  const contextualCta =
+    activeId === "#a-propos" || activeId === "#contact"
+      ? { label: "Discutons", href: SITE_CONFIG.whatsapp.url, external: true }
+      : activeId === "#services"
+      ? { label: "Voir les projets", href: "#realisations", external: false }
+      : { label: "Démarrer", href: "#services", external: false };
 
   return (
     <header
-      className={`sticky top-0 z-50 w-full bg-bg/85 backdrop-blur-md border-b border-black/5 transition-all duration-300 ${
+      className={`fixed inset-x-0 top-0 z-50 w-full border-b transition-[background-color,border-color,backdrop-filter] duration-500 ${
         scrolled
-          ? "translate-y-0 opacity-100 shadow-xs pointer-events-auto"
-          : "md:-translate-y-full md:opacity-0 md:pointer-events-none"
+          ? "border-ink/10 bg-[var(--nav-glass)] backdrop-blur-md"
+          : "border-transparent bg-transparent"
       }`}
     >
-      <div className="w-full max-w-7xl mx-auto px-6 sm:px-10 h-20 flex items-center justify-between">
-        {/* Logo / Identité */}
+      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        {/* Gauche : marque */}
         <Link
-          href="/"
-          className="flex items-center gap-3 group focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-4 rounded-lg"
-          aria-label="Accueil KoniG.dev"
+          href="#accueil"
+          aria-label={`${SITE_CONFIG.brand} — Accueil`}
+          className="inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
         >
-          <div className="w-8 h-8 relative flex items-center justify-center rounded-lg bg-surface p-1 shadow-sm border border-black/10 group-hover:scale-105 transition-transform">
-            <Image
-              src="/logo.png"
-              alt="Logo KoniG.dev"
-              width={24}
-              height={24}
-              priority
-              className="object-contain"
-            />
-          </div>
-          <span className="font-sans font-bold text-ink text-lg tracking-tight">
-            KoniG<span className="text-ink-light">.dev</span>
+          <Image
+            src="/logo.png"
+            alt=""
+            width={32}
+            height={32}
+            priority
+            className="h-8 w-8 shrink-0 object-contain transition-transform duration-300 hover:rotate-[-6deg] hover:scale-105"
+          />
+          <span className="font-display text-base font-bold tracking-tight text-ink">
+            {SITE_CONFIG.brand}
           </span>
         </Link>
 
-        {/* Navigation centrale épurée */}
+        {/* Centre : pilule flottante avec point orange scroll-spy */}
         <nav
-          className="hidden md:flex items-center gap-7 font-sans text-sm font-medium text-ink-muted"
           aria-label="Navigation principale"
+          className="hidden items-center gap-1 rounded-full border border-ink/10 bg-surface/85 p-1 shadow-[0_8px_24px_-14px_rgba(14,13,11,0.18)] backdrop-blur-md md:flex"
         >
-          {navLinks.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className={`hover:text-ink transition-colors ${
-                link.href === "#estimateur"
-                  ? "text-ink font-semibold flex items-center gap-1.5"
-                  : ""
-              }`}
-            >
-              {link.href === "#estimateur" && (
-                <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
-              )}
-              <span>{link.label}</span>
-            </a>
-          ))}
-        </nav>
-
-        {/* Bouton d'action droit type aquidev.com */}
-        <div className="hidden md:flex items-center">
-          <a
-            href="#estimateur"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-ink text-white text-xs sm:text-sm font-medium hover:bg-accent hover:text-ink transition-all duration-200 shadow-sm group"
-          >
-            <span>⚡ Estimer un projet</span>
-            <span className="group-hover:translate-x-0.5 transition-transform">→</span>
-          </a>
-        </div>
-
-        {/* Bouton Menu Mobile */}
-        <button
-          type="button"
-          onClick={() => setIsOpen(!isOpen)}
-          className="md:hidden flex items-center justify-center w-10 h-10 rounded-xl bg-surface border border-black/10 text-ink shadow-sm cursor-pointer"
-          aria-expanded={isOpen}
-          aria-controls="mobile-nav"
-          aria-label={isOpen ? "Fermer le menu" : "Ouvrir le menu"}
-        >
-          {isOpen ? (
-            <span className="text-base font-bold">✕</span>
-          ) : (
-            <span className="text-base font-bold">☰</span>
-          )}
-        </button>
-      </div>
-
-      {/* Menu Mobile */}
-      {isOpen && (
-        <div
-          id="mobile-nav"
-          className="md:hidden mx-4 my-2 p-5 bg-surface rounded-2xl border border-black/10 shadow-lg"
-        >
-          <nav className="flex flex-col gap-3 font-medium text-sm text-ink">
-            {navLinks.map((link) => (
+          {NAV_LINKS.map((link) => {
+            const isActive = activeId === link.href;
+            return (
               <a
                 key={link.href}
                 href={link.href}
-                onClick={() => setIsOpen(false)}
-                className="py-2 px-3 rounded-lg hover:bg-surface-muted transition-colors flex items-center justify-between"
+                aria-current={isActive ? "true" : undefined}
+                className={`relative inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 ${
+                  isActive
+                    ? "bg-ink text-white"
+                    : "text-text-body hover:text-ink"
+                }`}
               >
-                <span>{link.label}</span>
-                {link.href === "#estimateur" && (
-                  <span className="text-xs px-2 py-0.5 rounded bg-accent/20 text-ink font-mono font-bold">
-                    Devis direct
-                  </span>
-                )}
+                {isActive ? (
+                  <span
+                    aria-hidden="true"
+                    className="h-1.5 w-1.5 rounded-full bg-accent"
+                  />
+                ) : null}
+                {link.label}
               </a>
-            ))}
-            <a
-              href="#estimateur"
-              onClick={() => setIsOpen(false)}
-              className="mt-2 flex items-center justify-center py-3 px-5 rounded-xl bg-ink text-white font-medium text-center shadow-md hover:bg-accent hover:text-ink transition-colors gap-2"
-            >
-              <span>⚡ Estimer un projet en direct</span>
-              <span>→</span>
-            </a>
-          </nav>
+            );
+          })}
+        </nav>
+
+        {/* Droite : CTA contextuel qui apparaît au scroll */}
+        <div
+          className={`flex shrink-0 items-center transition-all duration-300 ${
+            scrolled
+              ? "translate-y-0 opacity-100"
+              : "pointer-events-none -translate-y-1 opacity-0 md:opacity-0"
+          }`}
+        >
+          <a
+            href={contextualCta.href}
+            {...(contextualCta.external
+              ? { target: "_blank", rel: "noopener noreferrer" }
+              : {})}
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-accent px-4 py-1.5 text-xs font-semibold text-white shadow-btn-submit transition-transform duration-200 hover:scale-[1.03] hover:bg-accent-dark active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2"
+          >
+            {contextualCta.label}
+            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
         </div>
-      )}
+      </div>
+
+      {/* Navigation compacte mobile sous le header */}
+      <nav
+        aria-label="Navigation mobile"
+        className="flex items-center justify-center gap-1 overflow-x-auto border-t border-ink/5 px-3 py-1.5 md:hidden"
+      >
+        {NAV_LINKS.map((link) => {
+          const isActive = activeId === link.href;
+          return (
+            <a
+              key={link.href}
+              href={link.href}
+              aria-current={isActive ? "true" : undefined}
+              className={`inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors ${
+                isActive ? "bg-ink text-white" : "text-text-body"
+              }`}
+            >
+              {isActive ? (
+                <span
+                  aria-hidden="true"
+                  className="h-1.5 w-1.5 rounded-full bg-accent"
+                />
+              ) : null}
+              {link.label}
+            </a>
+          );
+        })}
+      </nav>
     </header>
   );
 }

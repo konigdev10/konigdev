@@ -15,7 +15,9 @@ function token(cssVar: string) {
 }
 
 const colors = {
-  /* ── Tokens de design éditorial sombre ── */
+  /* ── Tokens de design éditorial clair ── */
+  /* Le « blanc » du site est un blanc chaud, jamais clinique. */
+  white: "#FFFDF8",
   background: token("var(--background)"),
   surface: {
     DEFAULT: token("var(--surface)"),
@@ -51,6 +53,10 @@ const colors = {
   "text-title": token("var(--text-title)"),
   "text-body": token("var(--text-body)"),
   "text-muted": token("var(--text-muted)"),
+  paper: token("var(--background)"),
+  "paper-2": token("var(--paper-2)"),
+  ink: token("var(--ink)"),
+  whatsapp: "#22C55E",
   error: token("var(--error)"),
 };
 
@@ -66,10 +72,10 @@ const config: Config = {
       /* Valeurs fonction supportées à l'exécution, absentes du type public. */
       colors: colors as unknown as ThemeConfig["colors"],
       fontFamily: {
-        heading: ["var(--font-heading)", "sans-serif"],
-        display: ["var(--font-display)", "sans-serif"],
-        serif: ["var(--font-serif)", "serif"],
-        sans: ["var(--font-sans)", "sans-serif"],
+        heading: ["var(--font-display)", "var(--font-sans)", "sans-serif"],
+        display: ["var(--font-display)", "var(--font-sans)", "sans-serif"],
+        serif: ["var(--font-serif)", "Georgia", "serif"],
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
         text: ["var(--font-text)", "sans-serif"],
         mono: ["var(--font-mono)", "monospace"],
       },

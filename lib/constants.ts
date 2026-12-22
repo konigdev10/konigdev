@@ -5,9 +5,9 @@ export const SITE_CONFIG = {
   location: "Brazzaville, République du Congo",
   timezone: "UTC+1",
   whatsapp: {
-    raw: "+242061062936",
-    display: "+242 06 106 29 36",
-    url: "https://wa.me/242061062936?text=Bonjour%20Esdras%2C%20je%20souhaite%20discuter%20d%27un%20projet.",
+    raw: "+242053315733",
+    display: "+242 05 331 57 33",
+    url: "https://wa.me/242053315733?text=Bonjour%20Esdras%2C%20je%20souhaite%20discuter%20d%27un%20projet.",
   },
   github: {
     url: "https://github.com/konigdev2286",

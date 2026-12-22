@@ -1,32 +1,11 @@
 import type { Metadata } from "next";
 import {
-  Bricolage_Grotesque,
-  Instrument_Serif,
   Plus_Jakarta_Sans,
   JetBrains_Mono,
-  Syne,
+  Bricolage_Grotesque,
+  Instrument_Serif,
 } from "next/font/google";
 import "./globals.css";
-
-const bricolage = Bricolage_Grotesque({
-  subsets: ["latin"],
-  variable: "--font-heading",
-  display: "swap",
-});
-
-const syne = Syne({
-  subsets: ["latin"],
-  variable: "--font-display",
-  display: "swap",
-});
-
-const instrumentSerif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-serif",
-  display: "swap",
-});
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -40,11 +19,26 @@ const mono = JetBrains_Mono({
   display: "swap",
 });
 
+const bricolage = Bricolage_Grotesque({
+  subsets: ["latin"],
+  variable: "--font-display",
+  display: "swap",
+});
+
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-serif",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL || "https://konigdev.com"
   ),
-  title: "Esdras Thychel MBOULOUKOUE | KoniG.dev — Développeur Full-Stack & IA Freelance",
+  title:
+    "Esdras Thychel MBOULOUKOUE | KoniG.dev — Développeur Full-Stack & IA Freelance",
   description:
     "Portfolio d'Esdras Thychel MBOULOUKOUE (KoniG.dev), développeur full-stack et IA freelance basé à Brazzaville. Applications web modernes, agents IA et architectures logicielles sur-mesure pour fondateurs et équipes.",
   manifest: "/site.webmanifest",
@@ -94,9 +88,9 @@ export default function RootLayout({
   return (
     <html
       lang="fr"
-      className={`${bricolage.variable} ${instrumentSerif.variable} ${jakarta.variable} ${mono.variable} ${syne.variable}`}
+      className={`${jakarta.variable} ${mono.variable} ${bricolage.variable} ${instrumentSerif.variable}`}
     >
-      <body className="bg-background text-on-surface font-sans antialiased selection:bg-primary selection:text-on-primary">
+      <body className="bg-background text-on-surface font-sans antialiased selection:bg-accent selection:text-white">
         {children}
       </body>
     </html>

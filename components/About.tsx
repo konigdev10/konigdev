@@ -1,245 +1,120 @@
-"use client";
-
-import { motion, useReducedMotion } from "framer-motion";
+import Image from "next/image";
+import Reveal from "@/components/Reveal";
+import InteractiveOrb from "@/components/InteractiveOrb";
 import { SITE_CONFIG } from "@/lib/constants";
-import { getScrollRevealProps } from "@/components/useScrollReveal";
-import SectionHeading from "@/components/motion/SectionHeading";
-import Magnetic from "@/components/motion/Magnetic";
+import { IDENTITY_DETAILS, SKILL_CATEGORIES } from "@/lib/about-data";
 
-const METHOD_STEPS = [
-  {
-    number: "01",
-    title: "Écouter & cadrer",
-    description:
-      "Appel de découverte de 30 min pour cerner vos objectifs, vos contraintes et vos utilisateurs cibles. Je rédige un cahier des charges synthétique validé ensemble.",
-  },
-  {
-    number: "02",
-    title: "Concevoir & prototyper",
-    description:
-      "Maquettes Figma haute fidélité, architecture technique et choix de stack avant la première ligne de code. Vous validez le parcours avant d'investir.",
-  },
-  {
-    number: "03",
-    title: "Développer & itérer",
-    description:
-      "Développement en sprints courts avec accès à un environnement de prévisualisation. Vous suivez l'avancement en temps réel, les retours sont intégrés rapidement.",
-  },
-  {
-    number: "04",
-    title: "Livrer & transmettre",
-    description:
-      "Déploiement en production, documentation claire et formation à la prise en main. Le code vous appartient à 100%, sans licence ni dépendance cachée.",
-  },
-];
-
-const ABOUT_CARDS = [
-  {
-    label: "APPROCHE",
-    value: "Code propriétaire",
-    caption: "Le code livré vous appartient intégralement — aucune dépendance à mes outils.",
-  },
-  {
-    label: "CADENCE",
-    value: "2–3 projets / trimestre",
-    caption: "Je limite volontairement le nombre de missions pour garantir un suivi de qualité.",
-  },
-  {
-    label: "RÉACTIVITÉ",
-    value: "< 24h de réponse",
-    caption: "WhatsApp, email ou Meet — je vous réponds le jour même ou le lendemain.",
-  },
-];
-
+/**
+ * Bande sombre à fort contraste (#0E0D0B) inspirée de la section Creator d'aquidev.com.
+ * - Gauche : Portrait de KoniG.dev sur fond d'orbe 3D léger (Canvas 2D) + fiche identité.
+ * - Droite : Les 5 catégories de compétences réelles en cartes filaires sombres.
+ */
 export default function About() {
-  const reduced = useReducedMotion() ?? false;
-
   return (
     <section
       id="a-propos"
-      className="relative overflow-hidden py-12 sm:py-16 px-4 sm:px-6 lg:px-12 bg-gradient-to-b from-[#EEF2F7] via-[#F5F8FC] to-[#EEF2F7] border-t border-[rgba(34,37,42,0.06)] text-[#22252A] scroll-mt-20"
-      aria-label="À propos d'Esdras Thychel MBOULOUKOUE — KoniG.dev"
+      aria-labelledby="a-propos-title"
+      className="relative w-full overflow-x-clip bg-ink text-white"
     >
-      {/* Halos doux en arrière-plan */}
-      <div
-        className="pointer-events-none absolute top-10 right-1/4 w-96 h-96 rounded-full bg-white/70 blur-3xl -z-10"
-        aria-hidden="true"
-      />
-      <div
-        className="pointer-events-none absolute bottom-10 left-1/4 w-96 h-96 rounded-full bg-white/60 blur-3xl -z-10"
-        aria-hidden="true"
-      />
+      <div className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-12 lg:gap-12">
+        {/* Colonne gauche : portrait + orbe + repères d'identité */}
+        <div className="min-w-0 lg:col-span-5">
+          <Reveal>
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-accent">
+              {SITE_CONFIG.brand}
+            </p>
+            <h2
+              id="a-propos-title"
+              className="mt-3 font-display text-[clamp(2rem,3.6vw,3.1rem)] font-bold leading-[1.04] tracking-[-0.03em] text-white"
+            >
+              À propos de{" "}
+              <span className="font-serif font-normal italic text-accent">
+                l’auteur
+              </span>
+            </h2>
+          </Reveal>
 
-      <div className="max-w-7xl mx-auto">
-        {/* En-tête de section — même motif que la section Contact */}
-        <div className="mb-8 sm:mb-12 text-center">
-          <SectionHeading
-            kicker={
-              <div className="inline-flex items-center gap-2">
-                <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[#22252A]">
-                  03 // À PROPOS
-                </span>
-                <span className="h-3 w-px bg-[rgba(34,37,42,0.15)]" />
-                <span className="font-mono text-[11px] text-[#6B7480] uppercase tracking-wider">
-                  Philosophie &amp; Méthode
-                </span>
+          <Reveal delay={0.1} className="mt-8">
+            <div className="relative mx-auto flex max-w-sm items-end justify-center overflow-hidden rounded-3xl border border-white/10 bg-[#171511] pt-6">
+              <div className="pointer-events-none absolute inset-0 opacity-75">
+                <InteractiveOrb />
               </div>
-            }
-            title="À l'intersection du code solide"
-            titleAccent="et de l'impact réel."
-            titleClassName="font-heading font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight text-[#22252A] leading-[1.08] max-w-3xl mx-auto"
-            accentClassName="font-serif italic font-normal text-[#22252A] not-italic"
-          />
-        </div>
+              <Image
+                src="/konigdev.png"
+                alt={`Portrait de ${SITE_CONFIG.name}, ${SITE_CONFIG.brand}`}
+                width={408}
+                height={612}
+                sizes="(max-width: 767px) 85vw, 380px"
+                className="relative z-10 h-auto w-[84%] max-w-[300px] object-contain drop-shadow-[0_18px_36px_rgba(0,0,0,0.45)]"
+              />
+            </div>
+          </Reveal>
 
-        {/* Bloc biographique — cartes Soft UI comme le reste du site */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-10 sm:mb-14">
-          <motion.div
-            {...getScrollRevealProps({ y: 30 })}
-            className="lg:col-span-7 rounded-[28px] bg-white border border-white/95 shadow-contact-card p-8 sm:p-10 lg:p-12"
-          >
-            <p className="font-mono text-xs uppercase tracking-widest text-[#6B7480] mb-6">
-              LE CHEMINEMENT
-            </p>
-            <p className="font-text text-base sm:text-lg text-[#22252A] leading-relaxed mb-6 font-normal">
-              Je suis <strong className="font-semibold text-[#22252A]">Esdras Thychel MBOULOUKOUE</strong>,
-              développeur full-stack et IA freelance basé à Brazzaville, République du Congo.
-              Mon rôle dépasse la simple écriture de code : je collabore directement avec les
-              décideurs pour modéliser des solutions logicielles durables.
-            </p>
-            <p className="font-text text-sm sm:text-base text-[#4A5663] leading-relaxed font-normal">
-              En combinant une maîtrise poussée des architectures Next.js et TypeScript avec
-              l&apos;écosystème IA (n8n, Mistral AI, agents autonomes), j&apos;accompagne les fondateurs,
-              PME et équipes africaines et internationales qui veulent des outils qui leur
-              ressemblent — sans dépendance à une agence, sans bloatware.
-            </p>
-          </motion.div>
-
-          <div className="lg:col-span-5 flex flex-col gap-4">
-            {ABOUT_CARDS.map((card, i) => (
-              <motion.div
-                key={card.label}
-                {...getScrollRevealProps({ y: 20, delay: i * 0.1 })}
-                className="flex-1 rounded-[24px] bg-white border border-white/95 shadow-contact-card p-5 sm:p-6 transition-all duration-300 hover:-translate-y-0.5"
-              >
-                <p className="font-mono text-[10px] uppercase tracking-widest text-[#6B7480] mb-1">
-                  {card.label}
-                </p>
-                <p className="font-heading font-bold text-xl sm:text-2xl text-[#22252A] mb-1 tracking-tight">
-                  {card.value}
-                </p>
-                <p className="font-text text-xs text-[#4A5663] leading-relaxed">
-                  {card.caption}
-                </p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-
-        {/* Méthode en 4 étapes linéaires — pas de cycle rotatif */}
-        <div>
-          <motion.div
-            {...getScrollRevealProps()}
-            className="inline-flex items-center gap-2 mb-10"
-          >
-            <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[#22252A]">
-              04 // MA MÉTHODE
-            </span>
-            <span className="h-3 w-px bg-[rgba(34,37,42,0.15)]" />
-            <span className="font-mono text-[11px] text-[#6B7480] uppercase tracking-wider">
-              Processus de mission
-            </span>
-          </motion.div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-            {METHOD_STEPS.map((step, index) => (
-              <motion.div
-                key={step.number}
-                {...getScrollRevealProps({ y: 25, delay: index * 0.12, margin: "-60px" })}
-                className="group relative rounded-[24px] bg-white border border-white/95 shadow-contact-card p-6 sm:p-7 transition-all duration-300 hover:-translate-y-0.5 overflow-hidden"
-              >
-                {/* Numéro de fond (décoratif) */}
-                <span className="absolute -top-2 -right-2 font-heading font-black text-6xl text-[#22252A]/[0.04] select-none pointer-events-none transition-colors duration-300 group-hover:text-[#22252A]/[0.07]">
-                  {step.number}
-                </span>
-
-                {/* Étape */}
-                <div className="relative">
-                  <div className="flex items-center gap-3 mb-4">
-                    <motion.span
-                      className="inline-block font-mono text-xs font-bold text-[#22252A]"
-                      initial={reduced ? { scale: 1, opacity: 1 } : { scale: 0.4, opacity: 0 }}
-                      whileInView={{ scale: 1, opacity: 1 }}
-                      viewport={{ once: true, margin: "-60px" }}
-                      transition={{
-                        type: "spring",
-                        stiffness: 260,
-                        damping: 18,
-                        delay: reduced ? 0 : 0.25 + index * 0.12,
-                      }}
-                    >
-                      {step.number}
-                    </motion.span>
-                    {index < METHOD_STEPS.length - 1 && (
-                      <motion.div
-                        className="hidden lg:block absolute left-full top-[calc(50%-0.5px)] w-[calc(100%+24px)] h-px bg-gradient-to-r from-[rgba(34,37,42,0.18)] to-transparent origin-left"
-                        initial={{ scaleX: reduced ? 1 : 0 }}
-                        whileInView={{ scaleX: 1 }}
-                        viewport={{ once: true, margin: "-60px" }}
-                        transition={{
-                          duration: reduced ? 0 : 0.7,
-                          delay: reduced ? 0 : 0.45 + index * 0.12,
-                          ease: "easeOut",
-                        }}
-                      />
-                    )}
-                  </div>
-                  <h3 className="font-heading font-bold text-base sm:text-lg text-[#22252A] mb-3 tracking-tight">
-                    {step.title}
-                  </h3>
-                  <p className="font-text text-xs sm:text-sm text-[#4A5663] leading-relaxed font-normal">
-                    {step.description}
-                  </p>
+          <Reveal delay={0.16} className="mt-8">
+            <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {IDENTITY_DETAILS.map((detail) => (
+                <div
+                  key={detail.label}
+                  className="rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3"
+                >
+                  <dt className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-white/55">
+                    {detail.label}
+                  </dt>
+                  <dd className="mt-1 text-sm font-medium leading-snug text-white/95">
+                    {detail.value}
+                  </dd>
                 </div>
-              </motion.div>
-            ))}
-          </div>
+              ))}
+            </dl>
+          </Reveal>
         </div>
 
-        {/* CTA de fin de section — même bannière que les pages /services et /a-propos */}
-        <motion.div
-          {...getScrollRevealProps({ delay: 0.3 })}
-          className="mt-16 sm:mt-24 w-full p-8 sm:p-12 rounded-[28px] bg-gradient-to-br from-[#F4F7FA] to-[#EDF1F6] border border-white/95 shadow-contact-card flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-left"
-        >
-          <div>
-            <p className="font-heading font-bold text-xl sm:text-2xl text-[#22252A] mb-2 tracking-tight">
-              Prêt à démarrer votre projet ?
+        {/* Colonne droite : grille des compétences */}
+        <div className="min-w-0 lg:col-span-7 lg:pt-12">
+          <Reveal>
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-accent">
+              Stack &amp; Compétences
             </p>
-            <p className="font-text text-sm text-[#4A5663]">
-              Appelez-moi directement ou décrivez votre besoin via WhatsApp — je réponds sous 24h.
+            <p className="mt-3 max-w-xl text-base leading-relaxed text-white/75">
+              Une boîte à outils moderne orientée fiabilité, vitesse mobile et
+              automatisation intelligente pour livrer vite sans dette technique.
             </p>
-          </div>
-          <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0">
-            <Magnetic>
-              <a
-                href={SITE_CONFIG.whatsapp.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full sm:w-auto inline-flex items-center justify-center px-8 py-3.5 rounded-xl bg-gradient-to-r from-[#3A3F46] to-[#14161A] text-white font-text text-xs font-bold uppercase tracking-wider shadow-btn-submit hover:-translate-y-0.5 transition-all"
+          </Reveal>
+
+          <Reveal
+            className="mt-8 grid gap-4 sm:grid-cols-2"
+            stagger
+            staggerStep={0.07}
+          >
+            {SKILL_CATEGORIES.map((category, index) => (
+              <article
+                key={category.title}
+                className={`rounded-2xl border border-white/12 bg-white/[0.04] p-6 transition-colors duration-300 hover:border-accent/60 hover:bg-white/[0.07] ${
+                  index === SKILL_CATEGORIES.length - 1 ? "sm:col-span-2" : ""
+                }`}
               >
-                WhatsApp
-              </a>
-            </Magnetic>
-            <Magnetic>
-              <a
-                href="#contact"
-                className="w-full sm:w-auto inline-flex items-center justify-center px-8 py-3.5 rounded-xl bg-white text-[#22252A] font-text text-xs font-semibold tracking-wider shadow-pill-relief border border-white/95 hover:-translate-y-0.5 transition-all"
-              >
-                Formulaire
-              </a>
-            </Magnetic>
-          </div>
-        </motion.div>
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="font-display text-lg font-bold tracking-tight text-white">
+                    {category.title}
+                  </h3>
+                  <span className="font-mono text-[11px] font-semibold text-accent">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                </div>
+                <ul className="mt-4 flex flex-wrap gap-2">
+                  {category.skills.map((skill) => (
+                    <li
+                      key={skill}
+                      className="rounded-full border border-white/12 bg-white/[0.05] px-3 py-1 font-mono text-[11px] font-medium text-white/85"
+                    >
+                      {skill}
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </Reveal>
+        </div>
       </div>
     </section>
   );

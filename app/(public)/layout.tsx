@@ -1,29 +1,27 @@
-import SmoothScroll from "@/components/SmoothScroll";
-import PreloaderProvider from "@/components/PreloaderProvider";
-import TransitionProvider from "@/components/transition/TransitionProvider";
+import type { ReactNode } from "react";
+import SmoothScrollProvider from "@/components/SmoothScrollProvider";
 import ScrollProgress from "@/components/ScrollProgress";
 import CustomCursor from "@/components/CustomCursor";
+import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 
 /**
- * Habillage du site public : rideau d'intro, transitions entre pages,
- * défilement doux, progression de lecture, curseur personnalisé.
- *
- * Ces composants écrivent dans le DOM global (overflow: hidden, position:
- * fixed sur le body, portails à z-index maximal). Ils sont volontairement ici
- * et non dans la racine : /admin doit rester un document ordinaire, où un
- * champ de formulaire n'est jamais masqué ni verrouillé par une animation.
+ * Habillage du site public :
+ * - SmoothScrollProvider : Lenis synchronisé avec GSAP ScrollTrigger
+ * - ScrollProgress : fine barre de progression orange signal en haut de page
+ * - CustomCursor : curseur contextuel léger (desktop pointeur fin uniquement)
+ * - film-grain : texture papier éditoriale ultra-discrète (pointer-events: none)
+ * - FloatingWhatsApp : bouton d'action rapide persistant
  */
 export default function PublicLayout({
   children,
-}: Readonly<{ children: React.ReactNode }>) {
+}: Readonly<{ children: ReactNode }>) {
   return (
-    <PreloaderProvider>
-      <TransitionProvider>
-        <SmoothScroll />
-        <ScrollProgress />
-        {children}
-        <CustomCursor />
-      </TransitionProvider>
-    </PreloaderProvider>
+    <SmoothScrollProvider>
+      <div className="film-grain" aria-hidden="true" />
+      <ScrollProgress />
+      <CustomCursor />
+      {children}
+      <FloatingWhatsApp />
+    </SmoothScrollProvider>
   );
 }

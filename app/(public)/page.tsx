@@ -1,19 +1,25 @@
+import Header from "@/components/Header";
 import Hero from "@/components/Hero";
-import TechTicker from "@/components/TechTicker";
 import Services from "@/components/Services";
-import PortfolioProject from "@/components/PortfolioProject";
+import Projects from "@/components/Projects";
 import About from "@/components/About";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 
 export default function Home() {
   return (
-    <div className="min-h-screen flex flex-col bg-background text-on-surface">
-      <main id="main-content" tabIndex={-1} className="flex-1">
+    <div className="flex min-h-screen flex-col bg-background text-on-surface">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:inline-flex focus:min-h-[44px] focus:items-center focus:rounded-full focus:bg-surface focus:px-5 focus:py-2 focus:text-sm focus:font-semibold focus:text-text-title focus:shadow-card focus:outline focus:outline-2 focus:outline-accent-dark focus:outline-offset-2"
+      >
+        Aller au contenu
+      </a>
+      <Header />
+      <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
         <Hero />
-        <TechTicker />
         <Services />
-        <PortfolioProject />
+        <Projects />
         <About />
         <Contact />
       </main>

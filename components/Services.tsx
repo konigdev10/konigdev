@@ -1,252 +1,189 @@
 "use client";
 
-import React, { useState } from "react";
-import TransitionLink from "@/components/transition/TransitionLink";
-import Magnetic from "@/components/motion/Magnetic";
-import GlassFolder, { FolderFile } from "@/components/GlassFolder";
-import SectionHeading from "@/components/motion/SectionHeading";
-import Reveal from "@/components/motion/Reveal";
+import { useState } from "react";
+import { ArrowUpRight, Bot, Code2, Globe, Palette } from "lucide-react";
+import Reveal from "@/components/Reveal";
+import { SERVICE_OFFERS } from "@/lib/services-data";
+import { SITE_CONFIG } from "@/lib/constants";
 
-const FOLDER_SERVICES: Array<{
-  id: string;
-  label: string;
-  meta: string;
-  art: "ember" | "glacier" | "dusk" | "verdant";
-  seed: number;
-  files: FolderFile[];
-}> = [
-  {
-    id: "automatisation-ia",
-    label: "Automatisation & IA",
-    meta: "3 prestations clés",
-    art: "ember",
-    seed: 14,
-    files: [
-      {
-        name: "Agents autonomes & RAG",
-        meta: "Mistral · OpenAI · Documentation",
-        art: "ember",
-        href: "/services",
-      },
-      {
-        name: "Flux opérationnels n8n",
-        meta: "Sheets · Notion · Airtable",
-        href: "/services",
-      },
-      {
-        name: "Connexions API & Webhooks",
-        meta: "Python · Sécurité & Automatismes",
-        href: "/services",
-      },
-    ],
-  },
-  {
-    id: "presence-en-ligne",
-    label: "Présence en ligne",
-    meta: "3 prestations clés",
-    art: "glacier",
-    seed: 28,
-    files: [
-      {
-        name: "Site vitrine sur mesure",
-        meta: "Next.js 14 · Chargement instantané",
-        art: "glacier",
-        href: "/services",
-      },
-      {
-        name: "Prise de contact directe",
-        meta: "Formulaire relié à WhatsApp",
-        href: "/services",
-      },
-      {
-        name: "Référencement & Vitesse",
-        meta: "Score Core Web Vitals optimal",
-        href: "/services",
-      },
-    ],
-  },
-  {
-    id: "applications-sur-mesure",
-    label: "Applications sur mesure",
-    meta: "3 prestations clés",
-    art: "dusk",
-    seed: 56,
-    files: [
-      {
-        name: "Portails SaaS & Métier",
-        meta: "Next.js · Supabase · PostgreSQL",
-        art: "dusk",
-        href: "/services",
-      },
-      {
-        name: "Applications mobiles",
-        meta: "Flutter · Android & iOS",
-        href: "/services",
-      },
-      {
-        name: "Bases relationnelles & Auth",
-        meta: "Gestion avancée des rôles",
-        href: "/services",
-      },
-    ],
-  },
-  {
-    id: "design-ui-ux",
-    label: "Design UI & Ergonomie",
-    meta: "3 prestations clés",
-    art: "verdant",
-    seed: 92,
-    files: [
-      {
-        name: "Maquettes interactives Figma",
-        meta: "Prototypes cliquables avant dev",
-        art: "verdant",
-        href: "/services",
-      },
-      {
-        name: "Design Systems modulaires",
-        meta: "Tokens · Typographie · UI Kit",
-        href: "/services",
-      },
-      {
-        name: "Supports numériques",
-        meta: "Identité & Invitations web",
-        href: "/services",
-      },
-    ],
-  },
-];
+function ServiceIcon({ id }: Readonly<{ id: string }>) {
+  switch (id) {
+    case "automatisation-ia":
+      return <Bot className="h-5 w-5" aria-hidden="true" />;
+    case "presence-en-ligne":
+      return <Globe className="h-5 w-5" aria-hidden="true" />;
+    case "applications-sur-mesure":
+      return <Code2 className="h-5 w-5" aria-hidden="true" />;
+    default:
+      return <Palette className="h-5 w-5" aria-hidden="true" />;
+  }
+}
 
-// Doubler la liste pour un défilement infini fluide sans coupure
-const MARQUEE_SERVICES = [...FOLDER_SERVICES, ...FOLDER_SERVICES];
-
+/**
+ * Section Services inspirée du feuillet orange arrondi chevauchant la section précédente.
+ * Permet au visiteur de sélectionner son besoin via une grille 2×2 tactile
+ * et d'ouvrir directement WhatsApp avec un message pré-rempli.
+ */
 export default function Services() {
-  const [activeOpenId, setActiveOpenId] = useState<string | null>(null);
-  const isPaused = Boolean(activeOpenId);
+  const offers = [...SERVICE_OFFERS].sort((a, b) => a.order - b.order);
+  const [selectedId, setSelectedId] = useState<string>(offers[0]?.id ?? "");
+
+  const selectedOffer =
+    offers.find((offer) => offer.id === selectedId) ?? offers[0];
+
+  const whatsappMessage = encodeURIComponent(
+    `Bonjour Esdras, je souhaite discuter d'un projet : ${selectedOffer.title} (${selectedOffer.priceStartingAt}).`
+  );
+  const whatsappUrl = `https://wa.me/${SITE_CONFIG.whatsapp.raw.replace(
+    /\D/g,
+    ""
+  )}?text=${whatsappMessage}`;
 
   return (
     <section
       id="services"
-      className="relative w-full py-16 sm:py-24 px-0 bg-gradient-to-b from-[#EEF2F7] via-[#F5F8FC] to-[#EEF2F7] border-t border-[rgba(34,37,42,0.06)] text-[#22252A] scroll-mt-20 overflow-hidden"
-      aria-label="Services et expertises proposés par Konigdev"
+      aria-labelledby="services-title"
+      className="relative z-10 -mt-2 w-full rounded-t-[32px] bg-accent text-white shadow-[0_-18px_48px_-24px_rgba(14,13,11,0.22)] md:-mt-4"
     >
-      {/* Halos doux en arrière-plan */}
-      <div
-        className="pointer-events-none absolute top-1/4 -left-20 w-80 h-80 rounded-full bg-white/70 blur-3xl -z-10"
-        aria-hidden="true"
-      />
-      <div
-        className="pointer-events-none absolute bottom-1/4 -right-20 w-80 h-80 rounded-full bg-white/60 blur-3xl -z-10"
-        aria-hidden="true"
-      />
-
-      <div className="w-full flex flex-col items-center">
-        {/* En-tête de section */}
-        <div className="w-full max-w-3xl mx-auto px-4 sm:px-6 text-center mb-8 sm:mb-12">
-          <SectionHeading
-            kicker={
-              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 border border-white font-mono text-[10px] text-[#6B7480] uppercase tracking-wider shadow-sm">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#22252A]" />
-                <span>01 · Services &amp; Expertises</span>
+      <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-12">
+        {/* Colonne gauche : titre éditorial + détail dynamique */}
+        <div className="min-w-0 lg:col-span-5">
+          <Reveal>
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-white/85">
+              Services
+            </p>
+            <h2
+              id="services-title"
+              className="mt-4 font-display text-[clamp(2.2rem,4vw,3.5rem)] font-bold leading-[1.02] tracking-[-0.03em] text-white"
+            >
+              Et votre{" "}
+              <span className="relative inline-block font-serif font-normal italic">
+                projet ?
+                <svg
+                  viewBox="0 0 180 14"
+                  fill="none"
+                  aria-hidden="true"
+                  className="absolute -bottom-1 left-0 w-full text-ink/55"
+                >
+                  <path
+                    d="M2 9.5C38 2.5 88 12.5 128 5.5C150 2 166 7 178 4.5"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                  />
+                </svg>
               </span>
-            }
-            title="Ce que je peux faire pour vous"
-            subtitle="Sites, applications, automatisations IA et design. Ouvrez les dossiers pour parcourir les prestations et spécifications."
-          />
+            </h2>
+            <p className="mt-5 max-w-md text-base leading-relaxed text-white/90">
+              Sélectionnez le besoin qui correspond le mieux à votre objectif
+              pour voir le détail et démarrer la discussion sur WhatsApp.
+            </p>
+          </Reveal>
+
+          {selectedOffer ? (
+            <Reveal delay={0.1} className="mt-8">
+              <div className="rounded-2xl border border-white/25 bg-ink/15 p-5 backdrop-blur-sm">
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-white/85">
+                  {selectedOffer.priceStartingAt} · {selectedOffer.typicalDuration}
+                </p>
+                <p className="mt-2.5 text-sm leading-relaxed text-white">
+                  {selectedOffer.description}
+                </p>
+                <ul className="mt-4 flex flex-wrap gap-1.5">
+                  {selectedOffer.technologies.map((tech) => (
+                    <li
+                      key={tech}
+                      className="rounded-full border border-white/25 bg-white/10 px-2.5 py-0.5 font-mono text-[10px] font-medium text-white"
+                    >
+                      {tech}
+                    </li>
+                  ))}
+                </ul>
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-xs font-semibold text-white transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2"
+                >
+                  <span>Discuter de « {selectedOffer.shortTitle} »</span>
+                  <ArrowUpRight className="h-4 w-4 text-accent" aria-hidden="true" />
+                </a>
+              </div>
+            </Reveal>
+          ) : null}
         </div>
 
-        {/* RUBAN DÉFILANT DES DOSSIERS DE GAUCHE VERS LA DROITE */}
-        <Reveal className="relative w-full overflow-hidden py-10 group" y={20}>
-          {/* Dégradés latéraux pour estomper les bords */}
-          <div
-            className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-32 bg-gradient-to-r from-[#EEF2F7] via-[#EEF2F7]/80 to-transparent z-20"
-            aria-hidden="true"
-          />
-          <div
-            className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-32 bg-gradient-to-l from-[#EEF2F7] via-[#EEF2F7]/80 to-transparent z-20"
-            aria-hidden="true"
-          />
-
-          {/* Rail animé de gauche vers la droite (-50% vers 0%) */}
-          <div
-            className="flex items-center gap-10 sm:gap-14 w-max will-change-transform"
-            style={{
-              animation: "scrollLeftToRight 36s linear infinite",
-              animationPlayState: isPaused ? "paused" : "running",
-            }}
+        {/* Colonne droite : grille 2×2 de cartes radio tactiles */}
+        <div className="min-w-0 lg:col-span-7" role="radiogroup" aria-label="Choisir un service">
+          <Reveal
+            className="grid gap-4 sm:grid-cols-2"
+            stagger
+            staggerStep={0.07}
           >
-            {MARQUEE_SERVICES.map((srv, index) => {
-              const uniqueKey = `${srv.id}-${index}`;
-              const isOpen = activeOpenId === uniqueKey;
-
+            {offers.map((offer) => {
+              const isSelected = offer.id === selectedId;
               return (
-                <div
-                  key={uniqueKey}
-                  className="flex-shrink-0 transition-transform duration-300 hover:scale-[1.02]"
-                  onMouseEnter={() => {
-                    // Au survol, on garde le rail visible
-                  }}
+                <button
+                  key={offer.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={isSelected}
+                  onClick={() => setSelectedId(offer.id)}
+                  className={`group flex min-h-[175px] flex-col justify-between rounded-2xl border p-6 text-left transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2 ${
+                    isSelected
+                      ? "border-white bg-white text-ink shadow-[0_18px_40px_-14px_rgba(14,13,11,0.3)]"
+                      : "border-ink/20 bg-ink/10 text-white hover:border-white/55 hover:bg-ink/20"
+                  }`}
                 >
-                  <GlassFolder
-                    label={srv.label}
-                    meta={srv.meta}
-                    art={srv.art}
-                    seed={srv.seed}
-                    files={srv.files}
-                    width={330}
-                    action="none"
-                    open={isOpen}
-                    onOpenChange={(nextOpen) => {
-                      setActiveOpenId(nextOpen ? uniqueKey : null);
-                    }}
-                    appearDelay={(index % 4) * 120}
-                  />
-                </div>
+                  <div className="flex w-full items-start justify-between gap-3">
+                    <h3 className="font-display text-xl font-bold tracking-tight">
+                      {offer.title}
+                    </h3>
+                    <span
+                      aria-hidden="true"
+                      className={`mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
+                        isSelected
+                          ? "border-accent bg-accent"
+                          : "border-white/55 bg-transparent"
+                      }`}
+                    >
+                      {isSelected ? (
+                        <span className="h-2 w-2 rounded-full bg-white" />
+                      ) : null}
+                    </span>
+                  </div>
+
+                  <p
+                    className={`mt-3 text-sm leading-relaxed ${
+                      isSelected ? "text-text-body" : "text-white/90"
+                    }`}
+                  >
+                    {offer.tagline}
+                  </p>
+
+                  <div className="mt-5 flex w-full items-center justify-between gap-2 pt-2">
+                    <span
+                      className={`inline-flex h-9 w-9 items-center justify-center rounded-xl transition-colors ${
+                        isSelected
+                          ? "bg-accent/10 text-accent"
+                          : "bg-white/15 text-white"
+                      }`}
+                    >
+                      <ServiceIcon id={offer.id} />
+                    </span>
+                    <span
+                      className={`font-mono text-[11px] font-semibold ${
+                        isSelected ? "text-ink/70" : "text-white/80"
+                      }`}
+                    >
+                      {offer.priceStartingAt}
+                    </span>
+                  </div>
+                </button>
               );
             })}
-          </div>
-
-          <style jsx>{`
-            @keyframes scrollLeftToRight {
-              0% {
-                transform: translateX(-50%);
-              }
-              100% {
-                transform: translateX(0%);
-              }
-            }
-
-            .group:hover div[style*="animation"] {
-              animation-play-state: paused !important;
-            }
-
-            @media (prefers-reduced-motion: reduce) {
-              div[style*="animation"] {
-                animation: none !important;
-              }
-            }
-          `}</style>
-        </Reveal>
-
-        {/* Boutons d'accès vers la page complète Services */}
-        <Reveal className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-8 px-4 sm:px-6" delay={0.15} y={20}>
-          <Magnetic>
-            <TransitionLink
-              href="/services"
-              className="inline-flex items-center justify-center px-7 py-3.5 rounded-2xl bg-gradient-to-r from-[#3A3F46] to-[#14161A] text-white font-text text-xs font-bold uppercase tracking-wider shadow-[0_8px_24px_rgba(20,22,26,0.20)] hover:-translate-y-0.5 active:translate-y-0 transition-transform focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#22252A] focus-visible:outline-offset-2"
-            >
-              Découvrir le comparatif des packs & tarifs
-            </TransitionLink>
-          </Magnetic>
-          <Magnetic>
-            <TransitionLink
-              href="/contact"
-              className="inline-flex items-center justify-center px-7 py-3.5 rounded-2xl bg-white text-[#22252A] font-text text-xs font-bold uppercase tracking-wider shadow-[3px_3px_10px_rgba(120,130,145,0.18),-3px_-3px_10px_rgba(255,255,255,0.95)] hover:-translate-y-0.5 active:translate-y-0 transition-transform focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#22252A] focus-visible:outline-offset-2"
-            >
-              Discuter de votre besoin
-            </TransitionLink>
-          </Magnetic>
-        </Reveal>
+          </Reveal>
+        </div>
       </div>
     </section>
   );
