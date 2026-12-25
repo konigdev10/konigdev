@@ -6,14 +6,14 @@ export default function NotFound() {
   return (
     <main className="flex min-h-screen w-full flex-col items-center justify-center bg-background p-6 text-center">
       <div className="flex w-full max-w-lg flex-col items-center rounded-2xl border border-outline bg-surface p-8 shadow-card sm:p-12">
-        <div className="relative mb-4 h-14 w-14">
+        <div className="mb-6 flex items-center justify-center">
           <Image
-            src="/logo.png"
+            src="/Logo%20KONIGDEV%20noir%20et%20rouge.png"
             alt={`Logo ${SITE_CONFIG.brand}`}
-            fill
-            sizes="56px"
+            width={2172}
+            height={724}
             priority
-            className="object-contain"
+            className="h-10 w-auto object-contain"
           />
         </div>
         <span className="mb-2 block font-mono text-xs uppercase tracking-widest text-text-muted">

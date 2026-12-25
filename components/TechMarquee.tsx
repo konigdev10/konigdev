@@ -2,8 +2,8 @@ import { SKILL_CATEGORIES } from "@/lib/about-data";
 
 /**
  * Bandeau défilant infini des technologies réellement maîtrisées (bas du Hero).
- * - Fondu latéral CSS `mask-image` (aucun JS).
- * - Se met en pause au survol et s'arrête sous `prefers-reduced-motion: reduce`.
+ * - Palette neutre pour préserver la hiérarchie du rouge signal dans le Hero.
+ * - Fondu latéral CSS `mask-image`, pause au survol et arrêt sous `prefers-reduced-motion`.
  */
 export default function TechMarquee() {
   const uniqueSkills = Array.from(
@@ -16,18 +16,18 @@ export default function TechMarquee() {
   return (
     <div
       aria-label="Technologies maîtrisées"
-      className="marquee-wrap marquee-mask relative w-full overflow-hidden border-t border-ink/10 py-5"
+      className="marquee-wrap marquee-mask relative z-10 w-full overflow-hidden border-t border-ink/10 py-4"
     >
       <div className="marquee-track items-center gap-8 pr-8">
         {track.map((skill, index) => (
           <span
             key={`${skill}-${index}`}
             aria-hidden={index >= uniqueSkills.length}
-            className="inline-flex shrink-0 items-center gap-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-text-body"
+            className="inline-flex shrink-0 items-center gap-3 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-text-muted"
           >
             <span
               aria-hidden="true"
-              className="h-1.5 w-1.5 rounded-full bg-accent/80"
+              className="h-1 w-1 rotate-45 bg-ink/30"
             />
             {skill}
           </span>

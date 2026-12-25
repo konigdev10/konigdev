@@ -264,27 +264,6 @@ body {
   .marquee-track {
     animation: none !important;
   }
-
-  [data-playful-wordmark] span[aria-hidden="true"] span {
-    color: var(--primary) !important;
-    transform: none !important;
-    transition: none !important;
-  }
-}
-
-/* Le mot-valise du pied de page réagit au survol et au focus clavier */
-.wordmark-letter {
-  transition: color 220ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-[data-playful-wordmark]:is(:hover, :focus-visible) .wordmark-letter:nth-child(odd) {
-  color: var(--primary);
-  transform: translateY(-0.06em) rotate(-4deg);
-}
-
-[data-playful-wordmark]:is(:hover, :focus-visible) .wordmark-letter:nth-child(even) {
-  color: var(--primary-hover);
-  transform: translateY(0.03em) rotate(3deg);
 }
 
 /* ─── Grain éditorial subtil (texture papier fixe) ───────────────── */

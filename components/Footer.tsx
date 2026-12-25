@@ -2,6 +2,7 @@
 
 import { ArrowUp, ArrowUpRight, Mail } from "lucide-react";
 import SocialLinks from "@/components/SocialLinks";
+import ElasticWordmark from "@/components/ElasticWordmark";
 import { SITE_CONFIG } from "@/lib/constants";
 
 /**
@@ -36,7 +37,7 @@ export default function Footer() {
         </span>
       </a>
 
-      <div className="mx-auto w-full max-w-6xl px-4 pb-10 pt-20 sm:px-6 sm:pt-24">
+      <div className="mx-auto w-full max-w-[1440px] px-4 pb-10 pt-20 sm:px-6 sm:pt-24 lg:px-8">
         {/* Ligne d'actions et réseaux sociaux + retour en haut */}
         <div className="flex flex-wrap items-center justify-between gap-6 border-b border-white/10 pb-8">
           <div className="flex flex-wrap items-center gap-3">
@@ -63,25 +64,12 @@ export default function Footer() {
           </button>
         </div>
 
-        {/* Wordmark géant pleine largeur */}
+        {/* Wordmark géant pleine largeur (élasticité fluide / onde d'eau au survol) */}
         <div className="py-10 sm:py-14">
-          <p
-            data-playful-wordmark
-            tabIndex={0}
+          <ElasticWordmark
+            text={SITE_CONFIG.brand}
             className="inline-flex cursor-default select-none font-display text-[clamp(3.2rem,14vw,10.5rem)] font-extrabold leading-[0.88] tracking-[-0.045em] text-white/95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-4"
-          >
-            <span className="sr-only">{SITE_CONFIG.brand}</span>
-            <span aria-hidden="true" className="inline-flex">
-              {SITE_CONFIG.brand.split("").map((char, index) => (
-                <span
-                  key={`${char}-${index}`}
-                  className="wordmark-letter inline-block"
-                >
-                  {char}
-                </span>
-              ))}
-            </span>
-          </p>
+          />
         </div>
 
         {/* Copyright */}

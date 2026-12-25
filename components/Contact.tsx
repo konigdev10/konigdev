@@ -29,7 +29,7 @@ export default function Contact() {
       aria-labelledby="contact-title"
       className="relative w-full bg-paper"
     >
-      <div className="mx-auto w-full max-w-6xl px-4 pb-28 pt-16 sm:px-6 sm:pb-32 sm:pt-24">
+      <div className="mx-auto w-full max-w-[1440px] px-4 pb-28 pt-16 sm:px-6 sm:pb-32 sm:pt-24 lg:px-8">
         <Reveal>
           <div className="max-w-2xl">
             <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-accent-dark">

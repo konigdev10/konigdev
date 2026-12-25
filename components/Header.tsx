@@ -62,24 +62,21 @@ export default function Header() {
           : "border-transparent bg-transparent"
       }`}
     >
-      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        {/* Gauche : marque */}
+      <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+        {/* Gauche : logo officiel KoniG.dev (format 3:1 fond transparent) */}
         <Link
           href="#accueil"
           aria-label={`${SITE_CONFIG.brand} — Accueil`}
-          className="inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
+          className="inline-flex min-h-[40px] shrink-0 items-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
         >
           <Image
-            src="/logo.png"
-            alt=""
-            width={32}
-            height={32}
+            src="/Logo%20KONIGDEV%20noir%20et%20rouge.png"
+            alt={SITE_CONFIG.brand}
+            width={2172}
+            height={724}
             priority
-            className="h-8 w-8 shrink-0 object-contain transition-transform duration-300 hover:rotate-[-6deg] hover:scale-105"
+            className="h-7 w-auto object-contain transition-opacity duration-200 hover:opacity-80 sm:h-8"
           />
-          <span className="font-display text-base font-bold tracking-tight text-ink">
-            {SITE_CONFIG.brand}
-          </span>
         </Link>
 
         {/* Centre : pilule flottante avec point orange scroll-spy */}

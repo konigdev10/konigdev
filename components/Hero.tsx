@@ -28,72 +28,52 @@ export default function Hero() {
       aria-labelledby="hero-title"
       className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-x-clip bg-paper pt-28 sm:pt-32 md:pt-28"
     >
-      <div className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-12 px-4 pb-12 sm:px-6 lg:grid-cols-12 lg:gap-10">
-        {/* Colonne gauche : titre éditorial + badges + CTAs */}
+      {/* Trame architecturale ultra-discrète estompée vers les bords */}
+      <div
+        aria-hidden="true"
+        className="bg-grid-subtle pointer-events-none absolute inset-0 opacity-70 [mask-image:radial-gradient(ellipse_78%_68%_at_50%_42%,#000_40%,transparent_100%)]"
+      />
+
+      <div className="relative z-10 mx-auto grid w-full max-w-[1440px] flex-1 items-center gap-12 px-4 pb-12 pt-4 sm:px-6 sm:pb-16 lg:grid-cols-12 lg:gap-12 lg:px-8">
+        {/* Colonne gauche : hiérarchie stricte Eyebrow → H1 → Chapeau → CTAs → Repères */}
         <div className="min-w-0 lg:col-span-6">
-          <HeroFadeGroup delay={0.05}>
+          <HeroFadeGroup delay={0.04}>
+            <p className="inline-flex items-center gap-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-text-muted">
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 rounded-full bg-accent"
+              />
+              <span>Disponible · Brazzaville ({SITE_CONFIG.timezone})</span>
+            </p>
+          </HeroFadeGroup>
+
+          <HeroFadeGroup delay={0.1}>
             <h1
               id="hero-title"
-              className="text-balance font-display text-[clamp(2.35rem,4.6vw,4.15rem)] font-semibold leading-[0.98] tracking-[-0.035em] text-ink"
+              className="mt-5 text-balance font-display text-[clamp(2.6rem,5.2vw,4.6rem)] font-bold leading-[0.95] tracking-[-0.04em] text-ink"
             >
-              Applications web{" "}
+              Web moderne &amp;&nbsp;IA{" "}
               <span className="font-serif font-normal italic text-accent">
-                modernes
-              </span>{" "}
-              &amp; solutions{" "}
-              <span className="font-serif font-normal italic text-accent">
-                IA
-              </span>{" "}
-              sur-mesure.
+                sur-mesure.
+              </span>
             </h1>
 
-            <p className="mt-5 max-w-lg text-base leading-relaxed text-text-body sm:text-lg">
+            <p className="mt-6 max-w-[44ch] text-base leading-[1.65] text-text-body sm:text-[1.0625rem]">
               <strong className="font-semibold text-ink">
                 {SITE_CONFIG.name}
               </strong>{" "}
               ({SITE_CONFIG.brand}) — Développeur Full-Stack &amp; Solutions IA
-              Freelance pour fondateurs et équipes.
+              Freelance pour fondateurs et équipes ambitieuses.
             </p>
           </HeroFadeGroup>
 
-          {/* Badges factuels (liens d'ancre) */}
-          <HeroFadeGroup delay={0.18}>
-            <ul className="mt-6 flex flex-wrap gap-2" aria-label="Repères clés">
-              <li>
-                <a
-                  href="#realisations"
-                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-ink/15 bg-surface px-3.5 py-1 font-mono text-[11px] font-semibold text-ink transition-colors hover:border-accent hover:text-accent"
-                >
-                  <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
-                  {verifiedProjects.length} projets en ligne
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#services"
-                  className="inline-flex min-h-[34px] items-center rounded-full border border-ink/15 bg-surface px-3.5 py-1 font-mono text-[11px] font-semibold text-ink transition-colors hover:border-accent hover:text-accent"
-                >
-                  {SERVICE_OFFERS.length} offres sur-mesure
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#a-propos"
-                  className="inline-flex min-h-[34px] items-center rounded-full border border-ink/15 bg-surface px-3.5 py-1 font-mono text-[11px] font-semibold text-text-body transition-colors hover:border-accent hover:text-ink"
-                >
-                  Brazzaville · {SITE_CONFIG.timezone}
-                </a>
-              </li>
-            </ul>
-          </HeroFadeGroup>
-
-          {/* CTAs : pilule sombre avec icône orange + bouton rond WhatsApp */}
-          <HeroFadeGroup delay={0.28}>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+          {/* Actions : CTA primaire rouge/encre + CTA secondaire sobre (évite le choc rouge/vert) */}
+          <HeroFadeGroup delay={0.2}>
+            <div className="mt-9 flex flex-wrap items-center gap-3.5">
               <MagneticButton>
                 <a
                   href="#services"
-                  className="group inline-flex min-h-[50px] items-center gap-3 rounded-full bg-ink pl-6 pr-2 text-sm font-semibold text-white transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
+                  className="group inline-flex min-h-[52px] items-center gap-3.5 rounded-full bg-ink pl-6 pr-2 text-sm font-semibold tracking-[-0.01em] text-white shadow-[0_14px_30px_-14px_rgba(14,13,11,0.45)] transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
                 >
                   <span>Démarrer un projet</span>
                   <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-accent text-white transition-transform duration-200 group-hover:rotate-12">
@@ -102,30 +82,71 @@ export default function Hero() {
                 </a>
               </MagneticButton>
 
-              <MagneticButton strength={0.22}>
+              <MagneticButton strength={0.2}>
                 <a
                   href={SITE_CONFIG.whatsapp.url}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Discuter sur WhatsApp avec ${SITE_CONFIG.brand} (nouvel onglet)`}
-                  className="inline-flex h-[50px] w-[50px] items-center justify-center rounded-full bg-whatsapp text-white shadow-[0_10px_24px_-8px_rgba(34,197,94,0.55)] transition-transform duration-200 hover:scale-105 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2"
+                  className="inline-flex min-h-[52px] items-center gap-2.5 rounded-full border border-ink/20 bg-surface px-5 text-sm font-semibold text-ink transition-colors duration-200 hover:border-ink hover:bg-ink hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
                 >
                   <svg
                     viewBox="0 0 24 24"
                     fill="currentColor"
                     aria-hidden="true"
                     focusable="false"
-                    className="h-5 w-5"
+                    className="h-4 w-4 shrink-0"
                   >
                     <path d={WHATSAPP_ICON_PATH} />
                   </svg>
+                  <span>WhatsApp</span>
                 </a>
               </MagneticButton>
             </div>
           </HeroFadeGroup>
+
+          {/* Ligne de métadonnées éditoriales (filet fin, pas de nuage de pilules) */}
+          <HeroFadeGroup delay={0.3}>
+            <dl className="mt-10 grid max-w-md grid-cols-3 gap-6 border-t border-ink/12 pt-5">
+              <div>
+                <dt className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-text-muted">
+                  En ligne
+                </dt>
+                <dd className="mt-1 font-display text-xl font-bold tracking-tight text-ink">
+                  <a
+                    href="#realisations"
+                    className="transition-colors hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
+                  >
+                    {String(verifiedProjects.length).padStart(2, "0")}
+                  </a>
+                </dd>
+              </div>
+              <div>
+                <dt className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-text-muted">
+                  Offres
+                </dt>
+                <dd className="mt-1 font-display text-xl font-bold tracking-tight text-ink">
+                  <a
+                    href="#services"
+                    className="transition-colors hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
+                  >
+                    {String(SERVICE_OFFERS.length).padStart(2, "0")}
+                  </a>
+                </dd>
+              </div>
+              <div>
+                <dt className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-text-muted">
+                  Réponse
+                </dt>
+                <dd className="mt-1 font-display text-xl font-bold tracking-tight text-ink">
+                  &lt;&nbsp;24h
+                </dd>
+              </div>
+            </dl>
+          </HeroFadeGroup>
         </div>
 
-        {/* Colonne droite : pile interactive de projets en cadre navigateur */}
+        {/* Colonne droite : pile interactive alignée au bord droit de la grille */}
         <div className="min-w-0 lg:col-span-6">
           <HeroFadeGroup delay={0.16}>
             <ProjectDeck projects={verifiedProjects} />
