@@ -1,7 +1,10 @@
 import type { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://konigdev.com";
+  const baseUrl =
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    "https://konigdev.thychel2208.workers.dev";
+
   return [
     {
       url: baseUrl,
