@@ -14,6 +14,7 @@ create table if not exists public.admin_users (
 
 alter table public.admin_users enable row level security;
 
+drop policy if exists "Admin can read own row" on public.admin_users;
 create policy "Admin can read own row"
   on public.admin_users for select
   using (auth.uid() = user_id);
@@ -59,10 +60,12 @@ create table if not exists public.projects (
 
 alter table public.projects enable row level security;
 
+drop policy if exists "Public read published projects" on public.projects;
 create policy "Public read published projects"
   on public.projects for select
   using (published = true or public.is_admin());
 
+drop policy if exists "Admin manage projects" on public.projects;
 create policy "Admin manage projects"
   on public.projects for all
   using (public.is_admin())
@@ -89,10 +92,12 @@ create table if not exists public.services (
 
 alter table public.services enable row level security;
 
+drop policy if exists "Public read published services" on public.services;
 create policy "Public read published services"
   on public.services for select
   using (published = true or public.is_admin());
 
+drop policy if exists "Admin manage services" on public.services;
 create policy "Admin manage services"
   on public.services for all
   using (public.is_admin())
@@ -115,10 +120,12 @@ create table if not exists public.testimonials (
 
 alter table public.testimonials enable row level security;
 
+drop policy if exists "Public read published testimonials" on public.testimonials;
 create policy "Public read published testimonials"
   on public.testimonials for select
   using (published = true or public.is_admin());
 
+drop policy if exists "Admin manage testimonials" on public.testimonials;
 create policy "Admin manage testimonials"
   on public.testimonials for all
   using (public.is_admin())
@@ -139,10 +146,12 @@ create table if not exists public.faqs (
 
 alter table public.faqs enable row level security;
 
+drop policy if exists "Public read published faqs" on public.faqs;
 create policy "Public read published faqs"
   on public.faqs for select
   using (published = true or public.is_admin());
 
+drop policy if exists "Admin manage faqs" on public.faqs;
 create policy "Admin manage faqs"
   on public.faqs for all
   using (public.is_admin())
@@ -155,19 +164,23 @@ insert into storage.buckets (id, name, public)
 values ('portfolio-media', 'portfolio-media', true)
 on conflict (id) do nothing;
 
+drop policy if exists "Public read portfolio media" on storage.objects;
 create policy "Public read portfolio media"
   on storage.objects for select
   using (bucket_id = 'portfolio-media');
 
+drop policy if exists "Admin upload portfolio media" on storage.objects;
 create policy "Admin upload portfolio media"
   on storage.objects for insert
   with check (bucket_id = 'portfolio-media' and public.is_admin());
 
+drop policy if exists "Admin update portfolio media" on storage.objects;
 create policy "Admin update portfolio media"
   on storage.objects for update
   using (bucket_id = 'portfolio-media' and public.is_admin())
   with check (bucket_id = 'portfolio-media' and public.is_admin());
 
+drop policy if exists "Admin delete portfolio media" on storage.objects;
 create policy "Admin delete portfolio media"
   on storage.objects for delete
   using (bucket_id = 'portfolio-media' and public.is_admin());
@@ -309,10 +322,12 @@ alter table public.page_views enable row level security;
 -- Fermé à `anon` : seul le Worker (service_role) peut insérer après validation/rate-limit.
 drop policy if exists "Anyone can insert page view" on public.page_views;
 
+drop policy if exists "Admin read page views" on public.page_views;
 create policy "Admin read page views"
   on public.page_views for select
   using (public.is_admin());
 
+drop policy if exists "Admin delete page views" on public.page_views;
 create policy "Admin delete page views"
   on public.page_views for delete
   using (public.is_admin());
@@ -336,10 +351,12 @@ alter table public.admin_access_logs enable row level security;
 -- Fermé à `anon` : seul le Worker (service_role) peut journaliser côté serveur.
 drop policy if exists "Anyone can insert admin access log" on public.admin_access_logs;
 
+drop policy if exists "Admin read access logs" on public.admin_access_logs;
 create policy "Admin read access logs"
   on public.admin_access_logs for select
   using (public.is_admin());
 
+drop policy if exists "Admin delete access logs" on public.admin_access_logs;
 create policy "Admin delete access logs"
   on public.admin_access_logs for delete
   using (public.is_admin());
