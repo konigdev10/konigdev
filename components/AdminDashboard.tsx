@@ -127,6 +127,7 @@ function slugify(value: string): string {
 
 async function adminApi<T>(
   path: string,
+  accessToken: string,
   init: RequestInit = {}
 ): Promise<{ data: T | null; error: string | null }> {
   try {
@@ -135,6 +136,7 @@ async function adminApi<T>(
       credentials: "same-origin",
       headers: {
         "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`,
         ...(init.headers || {}),
       },
     });
@@ -202,14 +204,16 @@ export default function AdminDashboard() {
   }, []);
 
   const loadAll = useCallback(async () => {
+    const token = session?.access_token;
+    if (!token) return;
     setLoading(true);
     const [pRes, sRes, tRes, fRes, vRes, aRes] = await Promise.all([
-      adminApi<DbProject[]>("/api/admin/projects"),
-      adminApi<DbService[]>("/api/admin/services"),
-      adminApi<DbTestimonial[]>("/api/admin/testimonials"),
-      adminApi<DbFaq[]>("/api/admin/faqs"),
-      adminApi<DbPageView[]>("/api/admin/page_views"),
-      adminApi<DbAccessLog[]>("/api/admin/admin_access_logs"),
+      adminApi<DbProject[]>("/api/admin/projects", token),
+      adminApi<DbService[]>("/api/admin/services", token),
+      adminApi<DbTestimonial[]>("/api/admin/testimonials", token),
+      adminApi<DbFaq[]>("/api/admin/faqs", token),
+      adminApi<DbPageView[]>("/api/admin/page_views", token),
+      adminApi<DbAccessLog[]>("/api/admin/admin_access_logs", token),
     ]);
 
     if (pRes.error) notify("err", `Projets : ${pRes.error}`);
@@ -228,7 +232,7 @@ export default function AdminDashboard() {
     if (!aRes.error) setAccessLogs(aRes.data ?? []);
 
     setLoading(false);
-  }, [notify]);
+  }, [session?.access_token, notify]);
 
   useEffect(() => {
     if (!supabase) {
@@ -305,7 +309,8 @@ export default function AdminDashboard() {
   // --- Sauvegardes CRUD (via le Worker `/api/admin/*`) ---
   const saveProject = async (e: FormEvent) => {
     e.preventDefault();
-    if (!editingProject) return;
+    const token = session?.access_token;
+    if (!editingProject || !token) return;
     setSaving(true);
 
     const payload = {
@@ -328,6 +333,7 @@ export default function AdminDashboard() {
       editingProject.id
         ? `/api/admin/projects?id=${encodeURIComponent(editingProject.id)}`
         : "/api/admin/projects",
+      token,
       {
         method: editingProject.id ? "PATCH" : "POST",
         body: JSON.stringify(payload),
@@ -345,7 +351,8 @@ export default function AdminDashboard() {
 
   const saveService = async (e: FormEvent) => {
     e.preventDefault();
-    if (!editingService) return;
+    const token = session?.access_token;
+    if (!editingService || !token) return;
     setSaving(true);
 
     const payload = {
@@ -365,6 +372,7 @@ export default function AdminDashboard() {
       editingService.id
         ? `/api/admin/services?id=${encodeURIComponent(editingService.id)}`
         : "/api/admin/services",
+      token,
       {
         method: editingService.id ? "PATCH" : "POST",
         body: JSON.stringify(payload),
@@ -382,7 +390,8 @@ export default function AdminDashboard() {
 
   const saveTestimonial = async (e: FormEvent) => {
     e.preventDefault();
-    if (!editingTestimonial) return;
+    const token = session?.access_token;
+    if (!editingTestimonial || !token) return;
     setSaving(true);
 
     const payload = {
@@ -398,6 +407,7 @@ export default function AdminDashboard() {
       editingTestimonial.id
         ? `/api/admin/testimonials?id=${encodeURIComponent(editingTestimonial.id)}`
         : "/api/admin/testimonials",
+      token,
       {
         method: editingTestimonial.id ? "PATCH" : "POST",
         body: JSON.stringify(payload),
@@ -418,7 +428,8 @@ export default function AdminDashboard() {
 
   const saveFaq = async (e: FormEvent) => {
     e.preventDefault();
-    if (!editingFaq) return;
+    const token = session?.access_token;
+    if (!editingFaq || !token) return;
     setSaving(true);
 
     const payload = {
@@ -432,6 +443,7 @@ export default function AdminDashboard() {
       editingFaq.id
         ? `/api/admin/faqs?id=${encodeURIComponent(editingFaq.id)}`
         : "/api/admin/faqs",
+      token,
       {
         method: editingFaq.id ? "PATCH" : "POST",
         body: JSON.stringify(payload),
@@ -452,6 +464,8 @@ export default function AdminDashboard() {
     id: string,
     current: boolean
   ) => {
+    const token = session?.access_token;
+    if (!token) return;
     let payload: Record<string, unknown> | null = null;
     if (table === "projects") {
       const row = projects.find((r) => r.id === id);
@@ -470,6 +484,7 @@ export default function AdminDashboard() {
 
     const { error } = await adminApi(
       `/api/admin/${table}?id=${encodeURIComponent(id)}`,
+      token,
       {
         method: "PATCH",
         body: JSON.stringify(payload),
@@ -481,9 +496,12 @@ export default function AdminDashboard() {
   };
 
   const deleteRow = async (table: AdminTab, id: string, label: string) => {
+    const token = session?.access_token;
+    if (!token) return;
     if (!window.confirm(`Supprimer « ${label} » définitivement ?`)) return;
     const { error } = await adminApi(
       `/api/admin/${table}?id=${encodeURIComponent(id)}`,
+      token,
       { method: "DELETE" }
     );
     if (error) notify("err", error);

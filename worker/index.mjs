@@ -1,11 +1,16 @@
 /**
- * Point d'entrée Cloudflare Worker — Protection Zero Trust de `/admin` & `/api/*`.
+ * Point d'entrée Cloudflare Worker — Protection serveur de `/admin` & `/api/*`.
  *
- * Exécuté AVANT tout fichier statique admin grâce à `run_worker_first` dans `wrangler.jsonc`.
- * Aucune clé privée (`SUPABASE_SERVICE_ROLE_KEY`, etc.) n'est exposée au navigateur.
+ * - Authentification 100 % gratuite (sans Cloudflare Zero Trust ni carte bancaire) :
+ *   chaque appel `/api/admin/*` est vérifié côté serveur via Supabase Auth
+ *   (`/auth/v1/user`) + liste blanche `ALLOWED_ADMIN_EMAILS`. Refus par défaut.
+ * - Exécuté AVANT tout fichier statique admin (`run_worker_first` dans `wrangler.jsonc`).
+ * - `/admin` ne contient aucune donnée privée (uniquement le formulaire de connexion)
+ *   et est servi avec `no-store`, `noindex`, `frame-ancestors 'none'` et CSP stricte.
+ * - Aucune clé privée (`SUPABASE_SERVICE_ROLE_KEY`) n'est exposée au navigateur.
  */
 
-import { verifyAccessJwt } from "./access-jwt.mjs";
+import { verifySupabaseAdmin } from "./supabase-auth.mjs";
 import { checkRateLimit } from "./rate-limit.mjs";
 import {
   ADMIN_TABLES,
@@ -82,7 +87,7 @@ export function isAdminPath(rawPathname) {
   try {
     decoded = decodeURIComponent(rawPathname);
   } catch {
-    return true; // chemin malformé -> refus par défaut
+    return true;
   }
   const lower = decoded.toLowerCase();
   return (
@@ -200,7 +205,6 @@ async function handleAdminApi(request, url, env, identity, fetchImpl) {
     Prefer: "return=representation",
   };
 
-  // GET : lecture des données pour le dashboard
   if (request.method === "GET") {
     const orderParam =
       table === "page_views" || table === "admin_access_logs"
@@ -225,7 +229,6 @@ async function handleAdminApi(request, url, env, identity, fetchImpl) {
     );
   }
 
-  // POST / PATCH : validation stricte avant écriture Supabase
   if (request.method === "POST" || request.method === "PATCH") {
     if (!ADMIN_TABLES.has(table)) {
       return jsonResponse({ error: "Méthode non autorisée." }, 405, true);
@@ -262,11 +265,15 @@ async function handleAdminApi(request, url, env, identity, fetchImpl) {
       body: JSON.stringify(validated.data),
     });
     const body = await res.text();
-    auditLog("info", request.method === "PATCH" ? "admin_update" : "admin_create", {
-      email: identity.email,
-      table,
-      status: res.status,
-    });
+    auditLog(
+      "info",
+      request.method === "PATCH" ? "admin_update" : "admin_create",
+      {
+        email: identity.email,
+        table,
+        status: res.status,
+      }
+    );
     return applyHeaders(
       new Response(body, {
         status: res.status,
@@ -276,7 +283,6 @@ async function handleAdminApi(request, url, env, identity, fetchImpl) {
     );
   }
 
-  // DELETE : UUID strict requis
   if (request.method === "DELETE") {
     const id = url.searchParams.get("id");
     if (!isValidUuid(id)) {
@@ -342,7 +348,6 @@ async function handlePublicTrack(request, env, fetchImpl) {
   return jsonResponse({ ok: res.ok }, res.ok ? 201 : 502, false);
 }
 
-/** Crée le handler Worker (injectable pour les tests unitaires/d'intégration). */
 export function createWorker(options = {}) {
   const fetchImpl = options.fetchImpl ?? globalThis.fetch;
 
@@ -351,17 +356,14 @@ export function createWorker(options = {}) {
       const url = new URL(request.url);
       const adminRoute = isAdminPath(url.pathname);
 
-      // 1. Endpoint public de mesure de visite (avec validation + rate limit)
+      // 1. Endpoint public de mesure de visite (validation + rate limit)
       if (url.pathname === "/api/track") {
         return handlePublicTrack(request, env, fetchImpl);
       }
 
-      // 2. Tout accès admin (/admin, chunks JS admin, /api/admin/*) -> refus par défaut
-      if (adminRoute) {
-        const auth = await verifyAccessJwt(request, env, {
-          fetchImpl,
-          nowSec: options.nowSec,
-        });
+      // 2. Toutes les API admin -> vérification serveur Supabase Auth obligatoire (refus par défaut)
+      if (url.pathname.startsWith("/api/admin/") || url.pathname === "/api/admin") {
+        const auth = await verifySupabaseAdmin(request, env, { fetchImpl });
         if (!auth.ok) {
           auditLog("warn", "admin_access_denied", {
             path: url.pathname,
@@ -369,22 +371,19 @@ export function createWorker(options = {}) {
             reason: auth.reason,
             status: auth.status,
           });
-          return jsonResponse(
-            { error: "Accès refusé." },
-            auth.status,
-            true
-          );
+          return jsonResponse({ error: "Accès refusé." }, auth.status, true);
         }
+        return handleAdminApi(request, url, env, auth, fetchImpl);
+      }
 
-        if (url.pathname.startsWith("/api/admin/")) {
-          return handleAdminApi(request, url, env, auth, fetchImpl);
-        }
-
+      // 3. Coque statique `/admin` (formulaire de connexion uniquement, aucune donnée privée)
+      //    toujours servie avec `no-store`, `noindex` et CSP stricte.
+      if (adminRoute) {
         const assetRes = await env.ASSETS.fetch(request);
         return applyHeaders(assetRes, true);
       }
 
-      // 3. Site public statique
+      // 4. Site public statique
       const assetRes = await env.ASSETS.fetch(request);
       return applyHeaders(assetRes, false);
     },
