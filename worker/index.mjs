@@ -4,10 +4,12 @@
  * - Authentification 100 % gratuite (sans Cloudflare Zero Trust ni carte bancaire) :
  *   chaque appel `/api/admin/*` est vérifié côté serveur via Supabase Auth
  *   (`/auth/v1/user`) + liste blanche `ALLOWED_ADMIN_EMAILS`. Refus par défaut.
- * - Exécuté AVANT tout fichier statique admin (`run_worker_first` dans `wrangler.jsonc`).
- * - `/admin` ne contient aucune donnée privée (uniquement le formulaire de connexion)
- *   et est servi avec `no-store`, `noindex`, `frame-ancestors 'none'` et CSP stricte.
- * - Aucune clé privée (`SUPABASE_SERVICE_ROLE_KEY`) n'est exposée au navigateur.
+ * - Lien admin personnalisé (optionnel) via le secret Cloudflare `ADMIN_PATH`
+ *   (ex. `/studio-konig-9x4m`) :
+ *     - `/admin`, `/admin.html`, `/admin.txt` renvoient alors `404` aux scanners.
+ *     - Le manifest PWA `/admin.webmanifest` est réécrit dynamiquement avec
+ *       `start_url` et `scope` pointant vers `ADMIN_PATH`.
+ * - Aucune clé privée (`SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_PATH`) n'est dans Git.
  */
 
 import { verifySupabaseAdmin } from "./supabase-auth.mjs";
@@ -81,7 +83,18 @@ function jsonResponse(payload, status, isAdmin, extraHeaders = {}) {
   );
 }
 
-/** Détermine si un chemin relève de l'espace d'administration. */
+/** Normalise `env.ADMIN_PATH` en chemin strict (ex. `/mon-lien-secret`). */
+export function normalizeAdminPath(rawPath) {
+  if (!rawPath || typeof rawPath !== "string") return null;
+  const trimmed = rawPath.trim().replace(/\/+$/, "");
+  if (!trimmed || !trimmed.startsWith("/") || trimmed.startsWith("//")) {
+    return null;
+  }
+  if (!/^\/[a-zA-Z0-9_-]{4,80}$/.test(trimmed)) return null;
+  return trimmed;
+}
+
+/** Détermine si un chemin relève de l'espace d'administration par défaut. */
 export function isAdminPath(rawPathname) {
   let decoded = rawPathname;
   try {
@@ -348,12 +361,38 @@ async function handlePublicTrack(request, env, fetchImpl) {
   return jsonResponse({ ok: res.ok }, res.ok ? 201 : 502, false);
 }
 
+function buildAdminManifest(startPath) {
+  return JSON.stringify({
+    name: "KoniG.dev Admin",
+    short_name: "KoniG Admin",
+    description: "Tableau de bord d'administration privé KoniG.dev",
+    start_url: startPath,
+    scope: startPath,
+    display: "standalone",
+    orientation: "portrait",
+    background_color: "#0E0D0B",
+    theme_color: "#D92027",
+    icons: [
+      { src: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+      { src: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { src: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+      {
+        src: "/icon.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "any maskable",
+      },
+    ],
+  });
+}
+
 export function createWorker(options = {}) {
   const fetchImpl = options.fetchImpl ?? globalThis.fetch;
 
   return {
     async fetch(request, env) {
       const url = new URL(request.url);
+      const customAdminPath = normalizeAdminPath(env.ADMIN_PATH);
       const adminRoute = isAdminPath(url.pathname);
 
       // 1. Endpoint public de mesure de visite (validation + rate limit)
@@ -376,14 +415,59 @@ export function createWorker(options = {}) {
         return handleAdminApi(request, url, env, auth, fetchImpl);
       }
 
-      // 3. Coque statique `/admin` (formulaire de connexion uniquement, aucune donnée privée)
-      //    toujours servie avec `no-store`, `noindex` et CSP stricte.
+      // 3. Manifest PWA admin réécrit dynamiquement si `ADMIN_PATH` est configuré
+      if (url.pathname === "/admin.webmanifest") {
+        const startPath = customAdminPath || "/admin";
+        return applyHeaders(
+          new Response(buildAdminManifest(startPath), {
+            status: 200,
+            headers: {
+              "Content-Type": "application/manifest+json; charset=utf-8",
+            },
+          }),
+          true
+        );
+      }
+
+      // 4. Lien admin secret personnalisé (`ADMIN_PATH`) -> réécriture interne vers `/admin.html`
+      if (
+        customAdminPath &&
+        (url.pathname === customAdminPath || url.pathname === `${customAdminPath}/`)
+      ) {
+        const internalUrl = new URL("/admin.html", url.origin);
+        const assetRes = await env.ASSETS.fetch(
+          new Request(internalUrl.toString(), {
+            method: request.method,
+            headers: request.headers,
+          })
+        );
+        return applyHeaders(assetRes, true);
+      }
+
+      // 5. Si `ADMIN_PATH` est actif, cache complètement `/admin` (renvoie 404 aux scanners)
+      if (
+        customAdminPath &&
+        (url.pathname === "/admin" ||
+          url.pathname === "/admin/" ||
+          url.pathname === "/admin.html" ||
+          url.pathname === "/admin.txt")
+      ) {
+        return applyHeaders(
+          new Response("Not Found", {
+            status: 404,
+            headers: { "Content-Type": "text/plain; charset=utf-8" },
+          }),
+          true
+        );
+      }
+
+      // 6. Coque statique `/admin` (fallback tant que `ADMIN_PATH` n'est pas configuré)
       if (adminRoute) {
         const assetRes = await env.ASSETS.fetch(request);
         return applyHeaders(assetRes, true);
       }
 
-      // 4. Site public statique
+      // 7. Site public statique
       const assetRes = await env.ASSETS.fetch(request);
       return applyHeaders(assetRes, false);
     },

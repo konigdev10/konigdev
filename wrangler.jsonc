@@ -10,12 +10,7 @@
     "binding": "ASSETS",
     "not_found_handling": "404-page",
     "run_worker_first": [
-      "/admin",
-      "/admin/*",
-      "/admin.html",
-      "/admin.txt",
-      "/_next/static/chunks/app/admin/*",
-      "/api/*"
+      "/*"
     ]
   }
 }

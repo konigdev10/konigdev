@@ -241,6 +241,29 @@ describe("Sécurité Worker (Supabase Auth gratuit, sans Zero Trust)", () => {
     assert.equal(res.headers.get("X-Frame-Options"), "DENY");
   });
 
+  it("cache /admin (404) et sert la coque sur le chemin secret ADMIN_PATH + manifest PWA", async () => {
+    const secretPath = "/atelier-konig-9x4m";
+    const env = makeEnv({ ADMIN_PATH: secretPath });
+
+    const blocked = await worker.fetch(new Request(`${ORIGIN}/admin`), env);
+    assert.equal(blocked.status, 404);
+
+    const allowed = await worker.fetch(new Request(`${ORIGIN}${secretPath}`), env);
+    assert.equal(allowed.status, 200);
+    assert.equal(await allowed.text(), "ASSET:/admin.html");
+    assert.match(allowed.headers.get("Cache-Control") || "", /no-store/);
+    assert.match(allowed.headers.get("X-Robots-Tag") || "", /noindex/);
+
+    const manifestRes = await worker.fetch(
+      new Request(`${ORIGIN}/admin.webmanifest`),
+      env
+    );
+    assert.equal(manifestRes.status, 200);
+    const manifest = await manifestRes.json();
+    assert.equal(manifest.start_url, secretPath);
+    assert.equal(manifest.scope, secretPath);
+  });
+
   it("applique le rate limiting (429) sur /api/track", async () => {
     const env = makeEnv();
     let lastStatus = 0;
