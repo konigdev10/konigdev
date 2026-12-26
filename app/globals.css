@@ -360,6 +360,191 @@ body {
   }
 }
 
+/* ─── Preloader officiel KONIGDEV ────────────────────────────────── */
+#kd-loader {
+  --kd-red: #fc0204;
+  --kd-ink: #020202;
+  --kd-bg: #ffffff;
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: grid;
+  place-items: center;
+  background: var(--kd-bg);
+  transition: transform 0.75s cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+#kd-loader .kd-stage {
+  width: min(760px, 86vw);
+  transition: transform 0.5s cubic-bezier(0.76, 0, 0.24, 1), opacity 0.35s;
+}
+
+#kd-loader svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+#kd-loader .red {
+  fill: var(--kd-red);
+}
+
+#kd-loader .ink {
+  fill: var(--kd-ink);
+}
+
+#kd-loader .emblem {
+  animation: kd-slide 0.8s 1.45s cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+
+#kd-loader .square {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: kd-pop 0.65s 0.1s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+#kd-loader .corner {
+  animation: kd-extrude 0.6s 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+#kd-loader .trace {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 44;
+  stroke-linejoin: miter;
+  stroke-dasharray: 1 1;
+  animation: kd-draw 0.75s 0.8s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+#kd-loader .word path {
+  animation: kd-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(2.05s + var(--i) * 65ms);
+}
+
+#kd-loader .kd-progress {
+  position: absolute;
+  left: 7vw;
+  right: 7vw;
+  bottom: 8vh;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font: 700 14px/1 ui-monospace, Menlo, Consolas, monospace;
+  color: var(--kd-ink);
+  transition: opacity 0.3s;
+}
+
+#kd-loader .kd-track {
+  flex: 1;
+  height: 3px;
+  background: #ececec;
+}
+
+#kd-loader .kd-bar {
+  height: 100%;
+  background: var(--kd-red);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+#kd-loader .kd-num {
+  min-width: 4ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#kd-loader .kd-curtain {
+  position: absolute;
+  inset: 0;
+  background: var(--kd-red);
+  transform: translateY(101%);
+  transition: transform 0.6s cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+#kd-loader.is-covering .kd-curtain {
+  transform: translateY(0);
+}
+
+#kd-loader.is-covering .kd-stage {
+  transform: translateY(-60px);
+  opacity: 0;
+}
+
+#kd-loader.is-covering .kd-progress {
+  opacity: 0;
+}
+
+#kd-loader.is-leaving {
+  transform: translateY(-101%);
+}
+
+@keyframes kd-slide {
+  from {
+    transform: translateX(775px);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes kd-pop {
+  from {
+    transform: scale(0) rotate(-90deg);
+  }
+  to {
+    transform: scale(1) rotate(0);
+  }
+}
+
+@keyframes kd-extrude {
+  from {
+    transform: translate(-75px, 75px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes kd-draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes kd-rise {
+  from {
+    transform: translateY(320px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #kd-loader * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  #kd-loader .kd-curtain {
+    display: none;
+  }
+}
+
 /* ─── Scrollbar discrète ─────────────────────────── */
 ::-webkit-scrollbar {
   width: 7px;

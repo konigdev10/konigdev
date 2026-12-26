@@ -1,4 +1,10 @@
+export const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  "https://konigdev.thychel2208.workers.dev"
+).replace(/\/$/, "");
+
 export const SITE_CONFIG = {
+  url: SITE_URL,
   name: "Esdras Thychel MBOULOUKOUE",
   brand: "KoniG.dev",
   title: "Développeur Full-Stack & IA Freelance",

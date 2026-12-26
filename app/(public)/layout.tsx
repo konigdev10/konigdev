@@ -3,11 +3,13 @@ import SmoothScrollProvider from "@/components/SmoothScrollProvider";
 import ScrollProgress from "@/components/ScrollProgress";
 import CustomCursor from "@/components/CustomCursor";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
+import Preloader from "@/components/Preloader";
 
 /**
  * Habillage du site public :
+ * - Preloader : animation d'entrée officielle KONIGDEV (emblème SVG + rideau rouge)
  * - SmoothScrollProvider : Lenis synchronisé avec GSAP ScrollTrigger
- * - ScrollProgress : fine barre de progression orange signal en haut de page
+ * - ScrollProgress : fine barre de progression rouge signal en haut de page
  * - CustomCursor : curseur contextuel léger (desktop pointeur fin uniquement)
  * - film-grain : texture papier éditoriale ultra-discrète (pointer-events: none)
  * - FloatingWhatsApp : bouton d'action rapide persistant
@@ -17,6 +19,7 @@ export default function PublicLayout({
 }: Readonly<{ children: ReactNode }>) {
   return (
     <SmoothScrollProvider>
+      <Preloader />
       <div className="film-grain" aria-hidden="true" />
       <ScrollProgress />
       <CustomCursor />
