@@ -238,9 +238,9 @@ export default function ElasticWordmark({
     <p
       ref={containerRef}
       tabIndex={0}
+      aria-label={text}
       className={className}
     >
-      <span className="sr-only">{text}</span>
       <span aria-hidden="true" className="inline-flex items-baseline">
         {letters.map((char, index) => (
           <span

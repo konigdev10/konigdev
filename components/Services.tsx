@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowUpRight, Bot, Code2, Globe, Palette } from "lucide-react";
 import Reveal from "@/components/Reveal";
-import { SERVICE_OFFERS } from "@/lib/services-data";
+import { SERVICE_OFFERS, type ServiceOffer } from "@/lib/services-data";
 import { SITE_CONFIG } from "@/lib/constants";
+import { getSupabaseBrowserClient } from "@/lib/supabase";
 
 function ServiceIcon({ id }: Readonly<{ id: string }>) {
   switch (id) {
@@ -30,8 +31,46 @@ function ServiceIcon({ id }: Readonly<{ id: string }>) {
  * - Transition fluide à chaque changement de sélection.
  */
 export default function Services() {
-  const offers = [...SERVICE_OFFERS].sort((a, b) => a.order - b.order);
+  const [offers, setOffers] = useState<ServiceOffer[]>(() =>
+    [...SERVICE_OFFERS].sort((a, b) => a.order - b.order)
+  );
   const [selectedId, setSelectedId] = useState<string>(offers[0]?.id ?? "");
+
+  useEffect(() => {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+
+    let cancelled = false;
+    supabase
+      .from("services")
+      .select("slug, title, short_title, tagline, price_starting_at, typical_duration, description, technologies, sort_order")
+      .eq("published", true)
+      .order("sort_order", { ascending: true })
+      .then(({ data }) => {
+        if (cancelled || !data || data.length === 0) return;
+        const mapped: ServiceOffer[] = data.map((row) => ({
+          id: row.slug as string,
+          order: (row.sort_order as number) ?? 0,
+          title: row.title as string,
+          shortTitle: (row.short_title as string) || (row.title as string),
+          tagline: (row.tagline as string) ?? "",
+          priceStartingAt: (row.price_starting_at as string) ?? "",
+          typicalDuration: (row.typical_duration as string) ?? "",
+          description: (row.description as string) ?? "",
+          technologies: Array.isArray(row.technologies)
+            ? (row.technologies as string[])
+            : [],
+        }));
+        setOffers(mapped);
+        setSelectedId((prev) =>
+          mapped.some((m) => m.id === prev) ? prev : mapped[0]?.id ?? ""
+        );
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const selectedOffer =
     offers.find((offer) => offer.id === selectedId) ?? offers[0];
@@ -156,9 +195,25 @@ export default function Services() {
                       </p>
                     </div>
 
-                    <div className="mt-5 flex w-full items-center justify-end">
+                    <div className="mt-5 flex w-full items-center justify-between gap-3 pt-1">
+                      <div>
+                        <p
+                          className={`font-mono text-[11px] font-semibold leading-tight ${
+                            isSelected ? "text-ink" : "text-white"
+                          }`}
+                        >
+                          {offer.priceStartingAt}
+                        </p>
+                        <p
+                          className={`mt-0.5 font-mono text-[10px] leading-tight ${
+                            isSelected ? "text-text-muted" : "text-white/75"
+                          }`}
+                        >
+                          {offer.typicalDuration}
+                        </p>
+                      </div>
                       <span
-                        className={`inline-flex h-9 w-9 items-center justify-center rounded-xl transition-colors ${
+                        className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors ${
                           isSelected
                             ? "bg-accent/10 text-accent"
                             : "bg-white/15 text-white"

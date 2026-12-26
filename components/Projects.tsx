@@ -1,24 +1,49 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import Reveal from "@/components/Reveal";
 import MagneticButton from "@/components/MagneticButton";
-import { PROJECTS } from "@/lib/projects-data";
-
-/**
- * Seuls les 2 projets vérifiés sont publiés ici : fiche complète, image
- * présente dans `public/`, lien externe présent et aucun placeholder.
- */
-const VERIFIED_PROJECT_SLUGS = new Set(["le-viceto", "neodomotique-congo"]);
+import { PROJECTS, type Project, type ProjectCategory, type ProjectStatus } from "@/lib/projects-data";
+import { getSupabaseBrowserClient } from "@/lib/supabase";
 
 export default function Projects() {
-  const projects = PROJECTS.filter(
-    (project) =>
-      VERIFIED_PROJECT_SLUGS.has(project.slug) &&
-      project.image &&
-      project.lien &&
-      !project.nom.includes("[À REMPLIR]") &&
-      !project.resume.includes("[À REMPLIR]")
-  );
+  const [projects, setProjects] = useState<Project[]>(PROJECTS);
+
+  useEffect(() => {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+
+    let cancelled = false;
+    supabase
+      .from("projects")
+      .select("slug, nom, categorie, annee, statut, role, resume, outils, resultat, image, lien, sort_order")
+      .eq("published", true)
+      .order("sort_order", { ascending: true })
+      .then(({ data }) => {
+        if (cancelled || !data || data.length === 0) return;
+        setProjects(
+          data.map((row) => ({
+            slug: row.slug as string,
+            nom: row.nom as string,
+            categorie: (row.categorie as ProjectCategory) || "Site web",
+            annee: (row.annee as string | null) ?? undefined,
+            statut: (row.statut as ProjectStatus) || "En ligne",
+            role: (row.role as string) ?? "",
+            resume: (row.resume as string) ?? "",
+            outils: Array.isArray(row.outils) ? (row.outils as string[]) : [],
+            resultat: (row.resultat as string | null) ?? undefined,
+            image: (row.image as string | null) ?? undefined,
+            lien: (row.lien as string | null) ?? undefined,
+          }))
+        );
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   return (
     <section

@@ -9,7 +9,7 @@ export interface SkillCategory {
 }
 
 export const IDENTITY_DETAILS: IdentityDetail[] = [
-  { label: "Nom complet", value: "Esdras Thychel Mboulouékoué" },
+  { label: "Nom complet", value: "Esdras Thychel MBOULOUKOUE" },
   { label: "Nom professionnel", value: "KoniG.dev" },
   { label: "Localisation", value: "Brazzaville, République du Congo" },
   { label: "Statut", value: "Développeur indépendant (Freelance)" },
