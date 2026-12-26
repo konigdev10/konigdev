@@ -140,7 +140,7 @@ export default function ProjectDeck({ projects }: ProjectDeckProps) {
 
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-[#0E0D0B]/92 via-[#0E0D0B]/30 to-transparent"
+                  className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#0E0D0B] via-[#0E0D0B]/75 to-transparent"
                 />
 
                 <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 sm:p-5">

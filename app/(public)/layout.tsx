@@ -4,6 +4,8 @@ import ScrollProgress from "@/components/ScrollProgress";
 import CustomCursor from "@/components/CustomCursor";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 import Preloader from "@/components/Preloader";
+import CookieBanner from "@/components/CookieBanner";
+import VisitTracker from "@/components/VisitTracker";
 
 /**
  * Habillage du site public :
@@ -13,6 +15,7 @@ import Preloader from "@/components/Preloader";
  * - CustomCursor : curseur contextuel léger (desktop pointeur fin uniquement)
  * - film-grain : texture papier éditoriale ultra-discrète (pointer-events: none)
  * - FloatingWhatsApp : bouton d'action rapide persistant
+ * - CookieBanner & VisitTracker : consentement cookies + stats anonymes
  */
 export default function PublicLayout({
   children,
@@ -25,6 +28,8 @@ export default function PublicLayout({
       <CustomCursor />
       {children}
       <FloatingWhatsApp />
+      <CookieBanner />
+      <VisitTracker />
     </SmoothScrollProvider>
   );
 }

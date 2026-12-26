@@ -62,12 +62,12 @@ export default function Header() {
           : "border-transparent bg-transparent"
       }`}
     >
-      <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+      <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3 sm:px-6 lg:px-8">
         {/* Gauche : logo officiel KoniG.dev (format 3:1 fond transparent) */}
         <Link
           href="#accueil"
           aria-label={`${SITE_CONFIG.brand} — Accueil`}
-          className="inline-flex min-h-[40px] shrink-0 items-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
+          className="order-1 inline-flex min-h-[40px] shrink-0 items-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
         >
           <Image
             src="/Logo%20KONIGDEV%20noir%20et%20rouge.png"
@@ -79,10 +79,10 @@ export default function Header() {
           />
         </Link>
 
-        {/* Centre : pilule flottante avec point orange scroll-spy */}
+        {/* Navigation unique responsive (pilule centrale sur desktop, rangée compacte sur mobile) */}
         <nav
           aria-label="Navigation principale"
-          className="hidden items-center gap-1 rounded-full border border-ink/10 bg-surface/85 p-1 shadow-[0_8px_24px_-14px_rgba(14,13,11,0.18)] backdrop-blur-md md:flex"
+          className="order-3 flex w-full items-center justify-center gap-1 overflow-x-auto border-t border-ink/5 pt-2 md:order-2 md:w-auto md:overflow-visible md:rounded-full md:border md:border-ink/10 md:bg-surface/85 md:p-1 md:pt-1 md:shadow-[0_8px_24px_-14px_rgba(14,13,11,0.18)] md:backdrop-blur-md"
         >
           {NAV_LINKS.map((link) => {
             const isActive = activeId === link.href;
@@ -91,7 +91,7 @@ export default function Header() {
                 key={link.href}
                 href={link.href}
                 aria-current={isActive ? "true" : undefined}
-                className={`relative inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 ${
+                className={`relative inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 md:px-3.5 ${
                   isActive
                     ? "bg-ink text-white"
                     : "text-text-body hover:text-ink"
@@ -111,10 +111,10 @@ export default function Header() {
 
         {/* Droite : CTA contextuel qui apparaît au scroll */}
         <div
-          className={`flex shrink-0 items-center transition-all duration-300 ${
+          className={`order-2 flex shrink-0 items-center transition-all duration-300 md:order-3 ${
             scrolled
               ? "translate-y-0 opacity-100"
-              : "pointer-events-none -translate-y-1 opacity-0 md:opacity-0"
+              : "pointer-events-none -translate-y-1 opacity-0"
           }`}
         >
           <a
@@ -129,34 +129,6 @@ export default function Header() {
           </a>
         </div>
       </div>
-
-      {/* Navigation compacte mobile sous le header */}
-      <nav
-        aria-label="Navigation mobile"
-        className="flex items-center justify-center gap-1 overflow-x-auto border-t border-ink/5 px-3 py-1.5 md:hidden"
-      >
-        {NAV_LINKS.map((link) => {
-          const isActive = activeId === link.href;
-          return (
-            <a
-              key={link.href}
-              href={link.href}
-              aria-current={isActive ? "true" : undefined}
-              className={`inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors ${
-                isActive ? "bg-ink text-white" : "text-text-body"
-              }`}
-            >
-              {isActive ? (
-                <span
-                  aria-hidden="true"
-                  className="h-1.5 w-1.5 rounded-full bg-accent"
-                />
-              ) : null}
-              {link.label}
-            </a>
-          );
-        })}
-      </nav>
     </header>
   );
 }
