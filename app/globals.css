@@ -261,7 +261,8 @@ body {
 
   .film-grain,
   .animate-soft-ping,
-  .marquee-track {
+  .marquee-track,
+  .vertical-wheel-track {
     animation: none !important;
   }
 }
@@ -309,6 +310,31 @@ body {
 }
 
 .marquee-wrap:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* ─── Roue verticale infinie des projets dans le Hero ─────────────── */
+.vertical-wheel-mask {
+  mask-image: linear-gradient(180deg, transparent, #000 14%, #000 86%, transparent);
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 14%, #000 86%, transparent);
+}
+
+@keyframes verticalWheelScroll {
+  from {
+    transform: translate3d(0, -50%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.vertical-wheel-track {
+  display: flex;
+  flex-direction: column;
+  animation: verticalWheelScroll 22s linear infinite;
+}
+
+.vertical-wheel-wrap:hover .vertical-wheel-track {
   animation-play-state: paused;
 }
 

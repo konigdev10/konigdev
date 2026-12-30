@@ -5,7 +5,6 @@ import Projects from "@/components/Projects";
 import Testimonials from "@/components/Testimonials";
 import ProcessSection from "@/components/ProcessSection";
 import About from "@/components/About";
-import Faq from "@/components/Faq";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 
@@ -26,7 +25,6 @@ export default function Home() {
         <Testimonials />
         <ProcessSection />
         <About />
-        <Faq />
         <Contact />
       </main>
       <Footer />

@@ -24,7 +24,7 @@ import {
 } from "@/lib/supabase";
 import { SITE_CONFIG } from "@/lib/constants";
 
-type AdminTab = "projects" | "services" | "testimonials" | "faqs" | "activity";
+type AdminTab = "projects" | "services" | "testimonials" | "activity";
 
 interface DbPageView {
   id: string;
@@ -87,14 +87,6 @@ interface DbTestimonial {
   author_role: string;
   quote: string;
   project_url: string | null;
-  sort_order: number;
-  published: boolean;
-}
-
-interface DbFaq {
-  id: string;
-  question: string;
-  answer: string;
   sort_order: number;
   published: boolean;
 }
@@ -176,7 +168,6 @@ export default function AdminDashboard() {
   const [projects, setProjects] = useState<DbProject[]>([]);
   const [services, setServices] = useState<DbService[]>([]);
   const [testimonials, setTestimonials] = useState<DbTestimonial[]>([]);
-  const [faqs, setFaqs] = useState<DbFaq[]>([]);
   const [pageViews, setPageViews] = useState<DbPageView[]>([]);
   const [accessLogs, setAccessLogs] = useState<DbAccessLog[]>([]);
 
@@ -194,9 +185,6 @@ export default function AdminDashboard() {
   const [editingTestimonial, setEditingTestimonial] = useState<
     (Omit<DbTestimonial, "id"> & { id?: string }) | null
   >(null);
-  const [editingFaq, setEditingFaq] = useState<
-    (Omit<DbFaq, "id"> & { id?: string }) | null
-  >(null);
 
   const notify = useCallback((type: "ok" | "err", text: string) => {
     setToast({ type, text });
@@ -207,11 +195,10 @@ export default function AdminDashboard() {
     const token = session?.access_token;
     if (!token) return;
     setLoading(true);
-    const [pRes, sRes, tRes, fRes, vRes, aRes] = await Promise.all([
+    const [pRes, sRes, tRes, vRes, aRes] = await Promise.all([
       adminApi<DbProject[]>("/api/admin/projects", token),
       adminApi<DbService[]>("/api/admin/services", token),
       adminApi<DbTestimonial[]>("/api/admin/testimonials", token),
-      adminApi<DbFaq[]>("/api/admin/faqs", token),
       adminApi<DbPageView[]>("/api/admin/page_views", token),
       adminApi<DbAccessLog[]>("/api/admin/admin_access_logs", token),
     ]);
@@ -224,9 +211,6 @@ export default function AdminDashboard() {
 
     if (tRes.error) notify("err", `Témoignages : ${tRes.error}`);
     else setTestimonials(tRes.data ?? []);
-
-    if (fRes.error) notify("err", `FAQ : ${fRes.error}`);
-    else setFaqs(fRes.data ?? []);
 
     if (!vRes.error) setPageViews(vRes.data ?? []);
     if (!aRes.error) setAccessLogs(aRes.data ?? []);
@@ -426,39 +410,6 @@ export default function AdminDashboard() {
     }
   };
 
-  const saveFaq = async (e: FormEvent) => {
-    e.preventDefault();
-    const token = session?.access_token;
-    if (!editingFaq || !token) return;
-    setSaving(true);
-
-    const payload = {
-      question: editingFaq.question.trim(),
-      answer: editingFaq.answer.trim(),
-      sort_order: Number(editingFaq.sort_order) || 0,
-      published: editingFaq.published,
-    };
-
-    const { error } = await adminApi(
-      editingFaq.id
-        ? `/api/admin/faqs?id=${encodeURIComponent(editingFaq.id)}`
-        : "/api/admin/faqs",
-      token,
-      {
-        method: editingFaq.id ? "PATCH" : "POST",
-        body: JSON.stringify(payload),
-      }
-    );
-    setSaving(false);
-
-    if (error) notify("err", error);
-    else {
-      notify("ok", editingFaq.id ? "FAQ mise à jour." : "Question ajoutée.");
-      setEditingFaq(null);
-      loadAll();
-    }
-  };
-
   const togglePublished = async (
     table: AdminTab,
     id: string,
@@ -475,9 +426,6 @@ export default function AdminDashboard() {
       if (row) payload = { ...row, published: !current };
     } else if (table === "testimonials") {
       const row = testimonials.find((r) => r.id === id);
-      if (row) payload = { ...row, published: !current };
-    } else if (table === "faqs") {
-      const row = faqs.find((r) => r.id === id);
       if (row) payload = { ...row, published: !current };
     }
     if (!payload) return;
@@ -642,7 +590,6 @@ export default function AdminDashboard() {
     { id: "projects", label: "Projets", count: projects.length },
     { id: "services", label: "Services", count: services.length },
     { id: "testimonials", label: "Témoignages", count: testimonials.length },
-    { id: "faqs", label: "FAQ", count: faqs.length },
     { id: "activity", label: "Activité", count: pageViews.length + accessLogs.length },
   ];
 
@@ -698,7 +645,6 @@ export default function AdminDashboard() {
                   setEditingProject(null);
                   setEditingService(null);
                   setEditingTestimonial(null);
-                  setEditingFaq(null);
                 }}
                 className={`inline-flex min-h-[40px] items-center gap-2 rounded-full px-4 text-xs font-semibold transition-colors ${
                   tab === t.id
@@ -767,13 +713,6 @@ export default function AdminDashboard() {
                   quote: "",
                   project_url: "",
                   sort_order: testimonials.length + 1,
-                  published: true,
-                });
-              } else {
-                setEditingFaq({
-                  question: "",
-                  answer: "",
-                  sort_order: faqs.length + 1,
                   published: true,
                 });
               }
@@ -1528,151 +1467,6 @@ export default function AdminDashboard() {
                   Aucun témoignage pour le moment. La section publique restera
                   masquée tant qu’aucun témoignage publié n’existe.
                 </p>
-              ) : null}
-            </div>
-          </div>
-        ) : null}
-
-        {/* -------------------- FAQ -------------------- */}
-        {!loading && tab === "faqs" ? (
-          <div className="mt-8 space-y-6">
-            {editingFaq ? (
-              <form
-                onSubmit={saveFaq}
-                className="rounded-3xl border border-ink/15 bg-surface p-6 shadow-card sm:p-8"
-              >
-                <div className="mb-6 flex items-center justify-between">
-                  <h2 className="font-display text-xl font-bold">
-                    {editingFaq.id ? "Modifier la question" : "Nouvelle question"}
-                  </h2>
-                  <button
-                    type="button"
-                    onClick={() => setEditingFaq(null)}
-                    aria-label="Fermer"
-                    className="rounded-full p-2 hover:bg-paper"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                </div>
-
-                <div className="grid gap-4">
-                  <Field label="Question *">
-                    <input
-                      required
-                      value={editingFaq.question}
-                      onChange={(e) =>
-                        setEditingFaq({ ...editingFaq, question: e.target.value })
-                      }
-                      className={INPUT_CLS}
-                    />
-                  </Field>
-                  <Field label="Réponse *">
-                    <textarea
-                      required
-                      rows={3}
-                      value={editingFaq.answer}
-                      onChange={(e) =>
-                        setEditingFaq({ ...editingFaq, answer: e.target.value })
-                      }
-                      className={INPUT_CLS}
-                    />
-                  </Field>
-                  <Field label="Ordre" className="max-w-[160px]">
-                    <input
-                      type="number"
-                      value={editingFaq.sort_order}
-                      onChange={(e) =>
-                        setEditingFaq({
-                          ...editingFaq,
-                          sort_order: Number(e.target.value),
-                        })
-                      }
-                      className={INPUT_CLS}
-                    />
-                  </Field>
-                </div>
-
-                <label className="mt-4 inline-flex items-center gap-2 text-sm font-medium">
-                  <input
-                    type="checkbox"
-                    checked={editingFaq.published}
-                    onChange={(e) =>
-                      setEditingFaq({
-                        ...editingFaq,
-                        published: e.target.checked,
-                      })
-                    }
-                  />
-                  Publiée sur le site public
-                </label>
-
-                <div className="mt-6 flex gap-3">
-                  <button
-                    type="submit"
-                    disabled={saving}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-accent px-6 text-xs font-semibold text-white hover:bg-accent-dark disabled:opacity-60"
-                  >
-                    {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                    Enregistrer
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setEditingFaq(null)}
-                    className="min-h-[44px] rounded-full border border-ink/15 px-5 text-xs font-semibold"
-                  >
-                    Annuler
-                  </button>
-                </div>
-              </form>
-            ) : null}
-
-            <div className="space-y-3">
-              {faqs.map((f) => (
-                <article
-                  key={f.id}
-                  className="flex flex-col justify-between gap-4 rounded-2xl border border-ink/12 bg-surface p-5 sm:flex-row sm:items-center"
-                >
-                  <div className="min-w-0">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-accent">
-                      #{f.sort_order} · {f.published ? "Publiée" : "Masquée"}
-                    </p>
-                    <h3 className="mt-1 font-display text-base font-bold">
-                      {f.question}
-                    </h3>
-                    <p className="mt-1 text-sm text-text-body">{f.answer}</p>
-                  </div>
-
-                  <div className="flex shrink-0 items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setEditingFaq(f)}
-                      className={ACTION_BTN_CLS}
-                    >
-                      <Pencil className="h-3.5 w-3.5" /> Modifier
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => togglePublished("faqs", f.id, f.published)}
-                      className={ACTION_BTN_CLS}
-                    >
-                      {f.published ? (
-                        <EyeOff className="h-3.5 w-3.5" />
-                      ) : (
-                        <Eye className="h-3.5 w-3.5" />
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => deleteRow("faqs", f.id, f.question)}
-                      className={DELETE_BTN_CLS}
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </article>
-              ))}
-              {faqs.length === 0 ? (
-                <p className="text-sm text-text-muted">Aucune question FAQ.</p>
               ) : null}
             </div>
           </div>

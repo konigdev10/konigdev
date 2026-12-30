@@ -2,7 +2,7 @@ import Image from "next/image";
 import Reveal from "@/components/Reveal";
 import InteractiveOrb from "@/components/InteractiveOrb";
 import { SITE_CONFIG } from "@/lib/constants";
-import { IDENTITY_DETAILS, SKILL_CATEGORIES } from "@/lib/about-data";
+import { IDENTITY_DETAILS } from "@/lib/about-data";
 
 /**
  * Section À propos — Bande sombre éditoriale (#0E0D0B) à fort contraste.
@@ -49,8 +49,8 @@ export default function About() {
           </div>
         </Reveal>
 
-        {/* Corps principal : Portrait (5 col.) + Identité & Stack (7 col.) */}
-        <div className="mt-12 grid items-start gap-12 lg:grid-cols-12 lg:gap-14">
+        {/* Corps principal : Portrait (5 col.) + Identité (7 col.) */}
+        <div className="mt-12 grid items-center gap-12 lg:grid-cols-12 lg:gap-14">
           {/* Colonne gauche : portrait éditorial aligné sur le bord gauche */}
           <div className="min-w-0 lg:col-span-5">
             <Reveal delay={0.08}>
@@ -86,7 +86,7 @@ export default function About() {
             </Reveal>
           </div>
 
-          {/* Colonne droite : fiche identité en filets + index des compétences */}
+          {/* Colonne droite : fiche identité en filets */}
           <div className="min-w-0 lg:col-span-7">
             {/* Identité structurée sans boîtes */}
             <Reveal delay={0.1}>
@@ -97,53 +97,17 @@ export default function About() {
                 {IDENTITY_DETAILS.map((detail) => (
                   <div
                     key={detail.label}
-                    className="border-b border-white/12 py-3.5"
+                    className="border-b border-white/12 py-4"
                   >
                     <dt className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-white/65">
                       {detail.label}
                     </dt>
-                    <dd className="mt-1 text-sm font-medium leading-snug text-white">
+                    <dd className="mt-1 text-base font-medium leading-snug text-white">
                       {detail.value}
                     </dd>
                   </div>
                 ))}
               </dl>
-            </Reveal>
-
-            {/* Stack & Compétences en index éditorial numéroté */}
-            <Reveal delay={0.16} className="mt-12">
-              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-white/65">
-                Stack &amp; Compétences
-              </p>
-
-              <div className="mt-4 border-t border-white/12">
-                {SKILL_CATEGORIES.map((category, index) => (
-                  <article
-                    key={category.title}
-                    className="group grid gap-3 border-b border-white/12 py-5 transition-colors hover:border-white/25 sm:grid-cols-12 sm:items-baseline sm:gap-6"
-                  >
-                    <div className="flex items-baseline gap-3 sm:col-span-5">
-                      <span className="font-mono text-[11px] font-semibold text-white/50 transition-colors group-hover:text-accent">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                      <h3 className="font-display text-lg font-bold tracking-[-0.02em] text-white">
-                        {category.title}
-                      </h3>
-                    </div>
-
-                    <ul className="flex flex-wrap gap-x-2 gap-y-1.5 sm:col-span-7 sm:justify-end">
-                      {category.skills.map((skill) => (
-                        <li
-                          key={skill}
-                          className="rounded-full border border-white/12 bg-white/[0.04] px-3 py-1 font-mono text-[11px] font-medium text-white/85 transition-colors group-hover:border-white/22 group-hover:text-white"
-                        >
-                          {skill}
-                        </li>
-                      ))}
-                    </ul>
-                  </article>
-                ))}
-              </div>
             </Reveal>
           </div>
         </div>
